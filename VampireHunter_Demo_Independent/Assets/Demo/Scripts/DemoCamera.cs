@@ -1,12 +1,138 @@
 using UnityEngine;
+
 public class DemoCamera : MonoBehaviour
 {
     public Transform target;
     public Vector3 offset = new Vector3(0, 10, -10);
+
+    [Header("Orbit view")]
+    public bool orbit;
+    public float startYaw = 90f;
+    public float startPitch = 10f;
+    public float startDistance = 5.8f;
+    public float maxDistance = 9f;
+    public Vector3 shoulder = new Vector3(.45f, 1.48f, .35f);
+    const float MinDistance = 3.2f;
+    const float CameraRadius = .24f;
+    readonly RaycastHit[] obstacles = new RaycastHit[32];
+    float yaw, pitch, distance, boom;
+    bool initialized, captured, pointerInside;
+    Vector2 lastPointer;
+
+    public bool MouseLookActive => captured && (Application.isEditor || Cursor.lockState == CursorLockMode.Locked);
+
+    public bool OrbitInputBlocked => CourtyardPresentation.BlocksInput || PrologueNarrative.BlocksInput ||
+        EvidenceInspection.IsOpen || Time.frameCount <= EvidenceInspection.BlockWorldInputThroughFrame;
+
+    public void ResetOrbit()
+    {
+        yaw = startYaw;
+        pitch = startPitch;
+        distance = startDistance;
+        boom = 0f;
+        initialized = true;
+    }
+
+    public void GetOrbitPose(out Vector3 position, out Quaternion rotation)
+    {
+        if (!initialized) ResetOrbit();
+        rotation = Quaternion.Euler(pitch, yaw, 0f);
+        Vector3 pivot = target.position + Vector3.up * shoulder.y;
+        Vector3 frame = Quaternion.Euler(0f, yaw, 0f) * new Vector3(shoulder.x, 0f, shoulder.z);
+        Vector3 travel = frame - rotation * Vector3.forward * distance;
+        Vector3 direction = travel.normalized;
+        float limit = travel.magnitude;
+        int count = Physics.SphereCastNonAlloc(pivot, CameraRadius, direction, obstacles, limit,
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            Transform hit = obstacles[i].collider.transform;
+            if (hit.IsChildOf(target) || hit.GetComponentInParent<DemoEnemy>()) continue;
+            limit = Mathf.Min(limit, obstacles[i].distance - .10f);
+        }
+        limit = Mathf.Max(.12f, limit);
+        boom = boom <= 0f || limit < boom ? limit : Mathf.MoveTowards(boom, limit, Time.unscaledDeltaTime * 9f);
+        position = pivot + direction * boom;
+    }
+
     void LateUpdate()
     {
         if (!target) return;
-        transform.position = target.position + offset;
-        transform.LookAt(target.position);
+        if (!orbit)
+        {
+            transform.position = target.position + offset;
+            transform.LookAt(target.position);
+            return;
+        }
+
+        if (!initialized) ResetOrbit();
+        UpdateMouseLook();
+        if (DemoPauseMenu.IsOpen) return;
+        GetOrbitPose(out Vector3 position, out Quaternion rotation);
+        transform.SetPositionAndRotation(position, rotation);
     }
+
+    void UpdateMouseLook()
+    {
+        if (OrbitInputBlocked || !Application.isFocused || Input.GetKeyDown(KeyCode.Escape))
+        {
+            ReleaseMouse();
+            return;
+        }
+        if (captured && !MouseLookActive) ReleaseMouse();
+
+        bool toggle = Input.GetKeyDown(KeyCode.Tab);
+        if (MouseLookActive)
+        {
+            if (toggle)
+            {
+                ReleaseMouse();
+                return;
+            }
+            Vector2 look = Application.isEditor ? EditorPointerMotion() :
+                new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y")) * 3.2f;
+            yaw = Mathf.Repeat(yaw + look.x, 360f);
+            pitch = Mathf.Clamp(pitch - look.y, -23f, 52f);
+            distance = Mathf.Clamp(distance - Input.mouseScrollDelta.y * .58f, MinDistance, maxDistance);
+        }
+        else if (toggle || (Input.GetMouseButtonDown(0) &&
+            target.TryGetComponent(out DemoMovement movement) && movement.WorldPointerAvailable()))
+        {
+            captured = true;
+            if (!Application.isEditor)
+            {
+                Cursor.lockState = CursorLockMode.Locked;
+                Cursor.visible = false;
+            }
+        }
+
+        if (Input.GetKeyDown(KeyCode.V))
+        {
+            yaw = target.eulerAngles.y;
+            pitch = startPitch;
+        }
+    }
+
+    Vector2 EditorPointerMotion()
+    {
+        // In the Game view, absolute pointer positions also work without native cursor lock.
+        Vector2 current = Input.mousePosition;
+        bool inside = current.x >= 0f && current.y >= 0f && current.x < Screen.width && current.y < Screen.height;
+        Vector2 motion = inside && pointerInside ? (current - lastPointer) * .18f : Vector2.zero;
+        lastPointer = current;
+        pointerInside = inside;
+        return motion;
+    }
+
+    internal void ReleaseMouse()
+    {
+        pointerInside = false;
+        if (!captured) return;
+        captured = false;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+    }
+
+    void OnDisable() => ReleaseMouse();
+    void OnApplicationFocus(bool focused) { if (!focused) ReleaseMouse(); }
 }

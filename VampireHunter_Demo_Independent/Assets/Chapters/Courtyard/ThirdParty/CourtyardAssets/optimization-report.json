@@ -1,0 +1,62 @@
+[
+  {
+    "asset": "ancient-stone-gate-ruin-moss-covered",
+    "lod": "LOD0",
+    "before": 1921381,
+    "after": 124888
+  },
+  {
+    "asset": "ancient-stone-gate-ruin-moss-covered",
+    "lod": "LOD1",
+    "before": 1921381,
+    "after": 34584
+  },
+  {
+    "asset": "collapsed-gothic-chapel-ruin",
+    "lod": "LOD0",
+    "before": 1818874,
+    "after": 118226
+  },
+  {
+    "asset": "collapsed-gothic-chapel-ruin",
+    "lod": "LOD1",
+    "before": 1818874,
+    "after": 32739
+  },
+  {
+    "asset": "overgrown-courtyard-patio-ruin",
+    "lod": "LOD0",
+    "before": 1910497,
+    "after": 124182
+  },
+  {
+    "asset": "overgrown-courtyard-patio-ruin",
+    "lod": "LOD1",
+    "before": 1910497,
+    "after": 34388
+  },
+  {
+    "asset": "ruined-aqueduct-arches-segment",
+    "lod": "LOD0",
+    "before": 1853457,
+    "after": 120473
+  },
+  {
+    "asset": "ruined-aqueduct-arches-segment",
+    "lod": "LOD1",
+    "before": 1853457,
+    "after": 33362
+  },
+  {
+    "asset": "ruined-stone-bridge-broken-arch",
+    "lod": "LOD0",
+    "before": 1939255,
+    "after": 126051
+  },
+  {
+    "asset": "ruined-stone-bridge-broken-arch",
+    "lod": "LOD1",
+    "before": 1939255,
+    "after": 34906
+  }
+]

@@ -9,6 +9,9 @@ public class DemoInteractable : MonoBehaviour
     public bool examined { get; private set; }
     public string Activate()
     {
+        if (clueId == "witness") { if (PrologueNarrative.Instance) PrologueNarrative.Instance.Witness(); Activated?.Invoke(); return "Speaking to the witness."; }
+        if(!examined && PrologueNarrative.Instance) PrologueNarrative.Instance.Obtained(this);
+        FieldNotesJournal.Ensure().Record(clueId);
         examined = true;
         var investigation = FindObjectOfType<DemoInvestigation>();
         if (investigation) investigation.Record(clueId);

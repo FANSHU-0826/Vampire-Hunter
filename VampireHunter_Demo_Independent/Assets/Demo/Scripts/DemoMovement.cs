@@ -8,13 +8,20 @@ public class DemoMovement : MonoBehaviour
 {
     public Camera viewCamera;
     public LayerMask groundMask;
+    DemoCamera follow;
+    public bool UsesOrbitControls => follow && follow.orbit;
+    public bool MouseLookActive => UsesOrbitControls && follow.MouseLookActive;
     public float speed = 4f;
+    // Room 01 traversal test. Restore this to 1 to use the original serialized speeds.
+    const float TestMoveSpeedMultiplier = 2f;
+    public float EffectiveMoveSpeed => speed * TestMoveSpeedMultiplier;
     NavMeshAgent agent;
+    NavMeshPath pursuitPath;
     bool wasManual;
     DemoInteractable interaction;
     DemoEnemy enemy;
     bool chaseEnemy;
-    float nextAttack;
+    float nextAttack, nextPursuit;
     public float attackRange = 2f;
     public float attackInterval = .7f;
     public float dodgeDistance = 2.5f;
@@ -30,10 +37,11 @@ public class DemoMovement : MonoBehaviour
     public DemoEnemy Target => enemy;
     public string message = "Left click to move; WASD takes control.";
 
-    void Awake() { agent = GetComponent<NavMeshAgent>(); agent.speed = speed; }
+    void Awake() { agent = GetComponent<NavMeshAgent>(); agent.speed = EffectiveMoveSpeed; pursuitPath = new NavMeshPath(); }
+    void Start() { if (viewCamera) follow = viewCamera.GetComponent<DemoCamera>(); }
     void Update()
     {
-        if (EvidenceInspection.IsOpen || Time.frameCount <= EvidenceInspection.BlockWorldInputThroughFrame) return;
+        if (CourtyardPresentation.BlocksInput || FieldNotesJournal.BlocksInput || PrologueNarrative.BlocksInput || EvidenceInspection.IsOpen || Time.frameCount <= EvidenceInspection.BlockWorldInputThroughFrame) return;
         var health = GetComponent<DemoHealth>();
         if (health && health.IsDead) { if (agent.isOnNavMesh && agent.hasPath) agent.ResetPath(); return; }
         if (!agent.isOnNavMesh) { message = "Player is outside the walkable area."; return; }
@@ -53,39 +61,50 @@ public class DemoMovement : MonoBehaviour
             agent.Move(step);
             return;
         }
+        if (UsesOrbitControls)
+        {
+            Vector3 move = (right * input.x + forward * input.z).normalized;
+            if (move.sqrMagnitude > .01f)
+            {
+                agent.Move(move * EffectiveMoveSpeed * Time.deltaTime);
+                if (Time.time >= nextAttack - attackInterval + .18f)
+                    transform.rotation = Quaternion.LookRotation(move);
+            }
+            if (MouseLookActive && Input.GetMouseButtonDown(0) && WorldPointerAvailable())
+                TrySwing(move.sqrMagnitude > .01f ? move : forward);
+            return;
+        }
         if (input.sqrMagnitude > .01f)
         {
             if (!wasManual) TakeManualControl();
             wasManual = true;
             Vector3 move = (right * input.x + forward * input.z).normalized;
-            agent.Move(move * speed * Time.deltaTime);
+            agent.Move(move * EffectiveMoveSpeed * Time.deltaTime);
             if (move.sqrMagnitude > .001f) transform.rotation = Quaternion.LookRotation(move);
             return;
         }
         wasManual = false;
         if (enemy && enemy.IsAlive)
         {
-            var delta = enemy.transform.position - transform.position;
-            delta.y = 0;
-            if (delta.magnitude <= attackRange)
+            if (DemoMelee.CanReach(transform, enemy.transform, attackRange))
             {
-                if (agent.hasPath) agent.ResetPath();
-                if (Time.time >= nextAttack && HasLineOfSight())
+                if (agent.hasPath || agent.pathPending) agent.ResetPath();
+                if (Time.time >= nextAttack)
                 {
+                    Vector3 facing = enemy.transform.position - transform.position;
+                    facing.y = 0;
+                    if (facing.sqrMagnitude > .01f) transform.rotation = Quaternion.LookRotation(facing);
                     enemy.TakeDamage(10);
                     nextAttack = Time.time + attackInterval;
                     message = enemy.IsAlive ? "Attacking target." : "Target defeated.";
                 }
             }
-            else if (chaseEnemy && !agent.pathPending && !agent.hasPath)
+            else if (chaseEnemy && !agent.pathPending && Time.time >= nextPursuit)
             {
-                if (NavMesh.SamplePosition(enemy.transform.position, out var enemyPoint, 2f, NavMesh.AllAreas))
-                {
-                    var path = new NavMeshPath();
-                    if (agent.CalculatePath(enemyPoint.position, path) && path.status == NavMeshPathStatus.PathComplete) agent.SetPath(path);
-                    else { chaseEnemy = false; message = "Target unreachable."; }
-                }
-                else { chaseEnemy = false; message = "Target unreachable."; }
+                nextPursuit = Time.time + .2f;
+                if (NavMesh.SamplePosition(enemy.transform.position, out var enemyPoint, 2f, agent.areaMask) &&
+                    agent.CalculatePath(enemyPoint.position, pursuitPath) && pursuitPath.status == NavMeshPathStatus.PathComplete)
+                    agent.SetPath(pursuitPath);
             }
         }
         if (interaction && !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + .2f)
@@ -103,7 +122,7 @@ public class DemoMovement : MonoBehaviour
             interaction = null;
             if (Physics.Raycast(viewCamera.ScreenPointToRay(Input.mousePosition), out var objectHit, 200f))
             {
-                var selectedEnemy = objectHit.collider.GetComponent<DemoEnemy>();
+                var selectedEnemy = objectHit.collider.GetComponentInParent<DemoEnemy>();
                 if (selectedEnemy && selectedEnemy.IsAlive) { SelectEnemy(selectedEnemy); return; }
                 var selected = objectHit.collider.GetComponent<DemoInteractable>();
                 if (selected) { BeginInteraction(selected); return; }
@@ -119,6 +138,45 @@ public class DemoMovement : MonoBehaviour
             }
         }
     }
+    internal bool WorldPointerAvailable()
+    {
+        if (Cursor.lockState != CursorLockMode.Locked && EventSystem.current && EventSystem.current.IsPointerOverGameObject())
+            return false;
+        var investigation = GetComponent<DemoInvestigation>();
+        return Cursor.lockState == CursorLockMode.Locked || !investigation || !investigation.BlocksWorldClick(Input.mousePosition);
+    }
+
+    public bool TrySwing(Vector3 facing)
+    {
+        if (!UsesOrbitControls || follow.OrbitInputBlocked || !isActiveAndEnabled || IsDodging ||
+            !agent.isOnNavMesh || Time.time < nextAttack || GetComponent<DemoHealth>().IsDead) return false;
+        facing.y = 0f;
+        if (facing.sqrMagnitude < .01f) return false;
+        facing.Normalize();
+        TakeManualControl();
+        enemy = null;
+        transform.rotation = Quaternion.LookRotation(facing);
+        nextAttack = Time.time + attackInterval;
+        DemoEnemy hit = null;
+        float nearest = float.PositiveInfinity;
+        foreach (var candidate in FindObjectsOfType<DemoEnemy>())
+        {
+            if (!candidate.IsAlive) continue;
+            var encounter = candidate.GetComponent<CourtyardEnemyAttack>();
+            if (encounter && !encounter.active) continue;
+            Vector3 direction = candidate.transform.position - transform.position;
+            direction.y = 0f;
+            float distance = direction.sqrMagnitude;
+            if (distance >= nearest || (distance > .01f && Vector3.Dot(facing, direction.normalized) < .42f) ||
+                !DemoMelee.CanReach(transform, candidate.transform, attackRange)) continue;
+            nearest = distance;
+            hit = candidate;
+        }
+        if (hit) hit.TakeDamage(10);
+        message = hit ? "Strike landed." : "Swing.";
+        return true;
+    }
+
     public bool TryDodge(Vector3 direction)
     {
         if (EvidenceInspection.IsOpen) return false;
@@ -134,12 +192,6 @@ public class DemoMovement : MonoBehaviour
         dodgeReady = Time.time + dodgeCooldown;
         message = "Dodge!";
         return true;
-    }
-    bool HasLineOfSight()
-    {
-        Vector3 direction = enemy.transform.position - transform.position;
-        return !Physics.Linecast(transform.position + Vector3.up * .4f, enemy.transform.position + Vector3.up * .4f, out var hit)
-            || hit.collider.GetComponent<DemoEnemy>() == enemy;
     }
     public void TakeManualControl()
     {
@@ -159,6 +211,7 @@ public class DemoMovement : MonoBehaviour
         interaction = null;
         enemy = selected;
         chaseEnemy = selected && selected.IsAlive;
+        nextPursuit = 0;
         if (agent.isOnNavMesh) agent.ResetPath();
         message = "Target selected.";
     }
@@ -181,6 +234,6 @@ public class DemoMovement : MonoBehaviour
     {
         if (EvidenceInspection.IsOpen) return;
         DemoUiStyle.Apply();
-        GUI.Box(new Rect(12, 12, 430, 55), "Independent demo: movement test\n" + message);
+        // Narrative feedback is presented by the chapter UI.
     }
 }

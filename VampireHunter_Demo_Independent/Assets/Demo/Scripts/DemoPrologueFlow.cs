@@ -30,12 +30,17 @@ public class DemoPrologueFlow : MonoBehaviour
     public void DiscoverMentorClue()
     {
         if (Current != Stage.MentorClue) return;
+        if (PrologueNarrative.Instance) PrologueNarrative.Instance.Mentor();
+    }
+    public void FinishMentorStory()
+    {
+        if(Current != Stage.MentorClue) return;
         Current = Stage.Complete;
         GetComponent<DemoHealth>().CompletePrologue();
     }
     void Update()
     {
-        if (EvidenceInspection.IsOpen || Time.frameCount <= EvidenceInspection.BlockWorldInputThroughFrame) return;
+        if (PrologueNarrative.BlocksInput || EvidenceInspection.IsOpen || Time.frameCount <= EvidenceInspection.BlockWorldInputThroughFrame) return;
         if (Current == Stage.Hunt && checkpoint && !CheckpointActive &&
             Vector3.Distance(transform.position, checkpoint.position) <= 5f) CheckpointActive = true;
     }
@@ -51,17 +56,12 @@ public class DemoPrologueFlow : MonoBehaviour
         GetComponent<DemoHealth>().RestoreForRetry();
         return true;
     }
-    void OnGUI()
+    public void ResumeCompletedRegion(int hp)
     {
-        if (EvidenceInspection.IsOpen) return;
-        DemoUiStyle.Apply();
-        string objective = Current == Stage.Investigate ? "Investigate the evidence and witness" :
-            Current == Stage.Hunt ? "Defeat the forest enemy" :
-            Current == Stage.MentorClue ? "Inspect the hunter's mark" : "Prologue prototype complete";
-        GUI.Box(new Rect(540, 12, 300, 48), "Objective: " + objective);
-        if (Current == Stage.Hunt)
-            GUI.Box(new Rect(540, 65, 360, 75), "Left-click enemy to attack. WASD moves.\nSpace dodges. Approach the checkpoint.\n" + (CheckpointActive ? "Checkpoint active." : "Checkpoint: forest entrance."));
-        if (Current == Stage.Complete)
-            GUI.Box(new Rect(540, 65, 360, 75), "A familiar mark points to the castle.\nThe hunter continues the search.");
+        Current = Stage.Complete; CheckpointActive = true;
+        if (enemy) enemy.SetActive(false);
+        if (mentorClue) mentorClue.SetActive(true);
+        GetComponent<DemoHealth>().RestoreHealth(hp);
     }
+    // Exploration objectives are presented by PrologueHud.
 }

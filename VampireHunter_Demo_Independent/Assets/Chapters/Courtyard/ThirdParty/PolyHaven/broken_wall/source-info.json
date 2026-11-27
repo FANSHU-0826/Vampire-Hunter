@@ -1,0 +1,52 @@
+{
+  "scale": "3x3M",
+  "type": 1,
+  "date_published": 1607589989,
+  "name": "Broken Wall",
+  "old_id": 294,
+  "categories": [
+    "rock",
+    "outdoor",
+    "indoor",
+    "wall",
+    "man made"
+  ],
+  "authors": {
+    "Rob Tuytel": "All"
+  },
+  "dimensions": [
+    3000,
+    3000
+  ],
+  "tags": [
+    "rough",
+    "wall",
+    "stacked",
+    "stones",
+    "castle",
+    "old",
+    "ancient",
+    "modern"
+  ],
+  "max_resolution": [
+    8192,
+    8192
+  ],
+  "files_hash": "85d12694ac2bf2287dfad26f2db85a6568cc1622",
+  "description": "Free 8K texture of a rough, broken stacked stone wall: weathered, uneven stones with chipped edges, mortar gaps, cool grays, warm browns and subtle lichen.",
+  "category_id": "6b87bb89-210e-5f4c-a78b-3a4bdfac7fe0",
+  "category": "Stone/Walls & Rubble/Rubble & Random Stone",
+  "attributes": {
+    "surface_use": "wall",
+    "condition": [
+      "weathered",
+      "mossy",
+      "damaged"
+    ],
+    "origin": "man_made",
+    "setting": "either"
+  },
+  "img_version": "c672132c",
+  "download_count": 92505,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/broken_wall.png?width=256&height=256&format=webp&v=c672132c"
+}

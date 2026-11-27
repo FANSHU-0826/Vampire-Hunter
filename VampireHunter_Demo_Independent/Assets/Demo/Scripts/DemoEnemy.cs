@@ -13,6 +13,8 @@ public class DemoEnemy : MonoBehaviour
     public bool PreparingAttack { get; private set; }
     public event System.Action AttackStarted;
     public event System.Action Retried;
+    public event System.Action Died;
+    public event System.Action Damaged;
     NavMeshAgent agent;
     DemoHealth player;
     float attackAt;
@@ -21,33 +23,26 @@ public class DemoEnemy : MonoBehaviour
     void Start() { agent = GetComponent<NavMeshAgent>(); player = FindObjectOfType<DemoHealth>(); }
     void Update()
     {
-        if (EvidenceInspection.IsOpen || Time.frameCount <= EvidenceInspection.BlockWorldInputThroughFrame) return;
+        if (DemoPauseMenu.BlocksInput || EvidenceInspection.IsOpen || Time.frameCount <= EvidenceInspection.BlockWorldInputThroughFrame) return;
         if (!IsAlive || !player || player.IsDead || !agent || !agent.isOnNavMesh) return;
-        Vector3 difference = player.transform.position - transform.position;
-        difference.y = 0;
-        float distance = difference.magnitude;
+        float distance = DemoMelee.HorizontalDistance(transform, player.transform);
         if (PreparingAttack)
         {
             if (Time.time >= attackAt)
             {
                 PreparingAttack = false;
-                if (distance <= attackRange && ClearPathToPlayer()) player.TakeDamage(15);
+                if (DemoMelee.CanReach(transform, player.transform, attackRange)) player.TakeDamage(15,transform.position);
                 nextAttack = Time.time + cooldown;
             }
             return;
         }
-        if (distance <= attackRange)
+        if (DemoMelee.CanReach(transform, player.transform, attackRange))
         {
             agent.ResetPath();
             if (Time.time >= nextAttack) { PreparingAttack = true; attackAt = Time.time + windup; AttackStarted?.Invoke(); }
         }
         else if (distance <= detectionRange) agent.SetDestination(player.transform.position);
         else if (agent.hasPath) agent.ResetPath();
-    }
-    bool ClearPathToPlayer()
-    {
-        return !Physics.Linecast(transform.position + Vector3.up * .4f, player.transform.position + Vector3.up * .4f, out var hit)
-            || hit.collider.GetComponent<DemoHealth>() == player;
     }
     void OnGUI()
     {
@@ -59,7 +54,8 @@ public class DemoEnemy : MonoBehaviour
     {
         if (!IsAlive || amount <= 0) return;
         Health = Mathf.Max(0, Health - amount);
-        if (!IsAlive) { if (player) player.ShowVictory(); gameObject.SetActive(false); }
+        Damaged?.Invoke();
+        if (!IsAlive) { Died?.Invoke(); if (player) player.ShowVictory(); gameObject.SetActive(false); }
     }
     public void ResetForRetry(Vector3 position)
     {

@@ -1,0 +1,74 @@
+[
+  {
+    "path": "VampireHunter_Demo_Independent/Assets/Chapters/Courtyard/ThirdParty/PolyHaven/mossy_stone_wall/mossy_stone_wall_Diffuse_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_stone_wall/mossy_stone_wall_diff_2k.jpg",
+    "md5": "1f0ff600e455874379c78ab97c7680b4",
+    "sha256": "4c41e62e3c6b0af73b89bd3c9c46c55f3723a36789475d3ff76fe112d89d45e2"
+  },
+  {
+    "path": "VampireHunter_Demo_Independent/Assets/Chapters/Courtyard/ThirdParty/PolyHaven/mossy_stone_wall/mossy_stone_wall_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_stone_wall/mossy_stone_wall_nor_gl_2k.jpg",
+    "md5": "0c40b1b9b731c404bd499389322fffb1",
+    "sha256": "5b0bc44304093ebb2307d91fe6f7f7b0c4af1ccbd84025a8c36c97da981be5cb"
+  },
+  {
+    "path": "VampireHunter_Demo_Independent/Assets/Chapters/Courtyard/ThirdParty/PolyHaven/mossy_stone_wall/mossy_stone_wall_Rough_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_stone_wall/mossy_stone_wall_rough_2k.jpg",
+    "md5": "c0c8fc6f25386e98fe0ee6bfe4264eda",
+    "sha256": "ecb8c608fdcea5a21bfd9ad553dbb6b0a74c7d2cdd5f8a3a16e9e83b18126c42"
+  },
+  {
+    "path": "VampireHunter_Demo_Independent/Assets/Chapters/Courtyard/ThirdParty/PolyHaven/mossy_stone_wall/mossy_stone_wall_AO_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/mossy_stone_wall/mossy_stone_wall_ao_2k.jpg",
+    "md5": "7a893c2e1bee082619114844b4da4750",
+    "sha256": "0152e7cded27a63eba92ecc74eba841ad50151f436d528b7a561c4470dc0fc95"
+  },
+  {
+    "path": "VampireHunter_Demo_Independent/Assets/Chapters/Courtyard/ThirdParty/PolyHaven/grassy_cobblestone/grassy_cobblestone_Diffuse_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grassy_cobblestone/grassy_cobblestone_diff_2k.jpg",
+    "md5": "e4f8ec87a0b0b793277119f0fff77f22",
+    "sha256": "dace14cfb2726a96df34606ca7c20fb7e4f5a267f1da43e8865baeb8a135693c"
+  },
+  {
+    "path": "VampireHunter_Demo_Independent/Assets/Chapters/Courtyard/ThirdParty/PolyHaven/grassy_cobblestone/grassy_cobblestone_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grassy_cobblestone/grassy_cobblestone_nor_gl_2k.jpg",
+    "md5": "9c1138bb9662b3248166778cd1afca6c",
+    "sha256": "02b3dbb258f993380bab554e2f7ea7913d45f4659945a449e138dfef021f07f9"
+  },
+  {
+    "path": "VampireHunter_Demo_Independent/Assets/Chapters/Courtyard/ThirdParty/PolyHaven/grassy_cobblestone/grassy_cobblestone_Rough_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grassy_cobblestone/grassy_cobblestone_rough_2k.jpg",
+    "md5": "d4ad83937e66036bada919d39e1fba4a",
+    "sha256": "93302879a495ceb7d724b8af74c08ba37221126bc66d671fc4b5e39d9761caea"
+  },
+  {
+    "path": "VampireHunter_Demo_Independent/Assets/Chapters/Courtyard/ThirdParty/PolyHaven/grassy_cobblestone/grassy_cobblestone_AO_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grassy_cobblestone/grassy_cobblestone_ao_2k.jpg",
+    "md5": "e54a4466883c1f3b85d1daa27d956d2c",
+    "sha256": "3f2123168f7259d899db56925531ca2b07c00a0f78ff18fba79d900b70bf81a8"
+  },
+  {
+    "path": "VampireHunter_Demo_Independent/Assets/Chapters/Courtyard/ThirdParty/PolyHaven/broken_wall/broken_wall_Diffuse_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/broken_wall/broken_wall_diff_2k.jpg",
+    "md5": "7ff0ed5c404d7a0a1b36600eb0827fab",
+    "sha256": "35615ed619b14ab8991205e887a24cadcf8edffdf15b36b153421604b9ba29ce"
+  },
+  {
+    "path": "VampireHunter_Demo_Independent/Assets/Chapters/Courtyard/ThirdParty/PolyHaven/broken_wall/broken_wall_nor_gl_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/broken_wall/broken_wall_nor_gl_2k.jpg",
+    "md5": "18c57959df07a43c10371417d95ef174",
+    "sha256": "ce7935ef7b418a7e20ade08311443deb0b30a0f77559879780bba2e2e07f5a44"
+  },
+  {
+    "path": "VampireHunter_Demo_Independent/Assets/Chapters/Courtyard/ThirdParty/PolyHaven/broken_wall/broken_wall_Rough_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/broken_wall/broken_wall_rough_2k.jpg",
+    "md5": "2b20da9bc74d955e008ab41b49940d75",
+    "sha256": "3a729439f9ad59bbf702ddcef2dafd47d8ce51dbf05dd960f0a916755a8ebb35"
+  },
+  {
+    "path": "VampireHunter_Demo_Independent/Assets/Chapters/Courtyard/ThirdParty/PolyHaven/broken_wall/broken_wall_AO_2k.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/broken_wall/broken_wall_ao_2k.jpg",
+    "md5": "16be7c599fcb582391fb913d588406c0",
+    "sha256": "56e50f8868646a6dbb453391bfa9a4606fe91658293ce78cc616b075f45393aa"
+  }
+]

@@ -25,6 +25,7 @@ public class EvidenceInspection : MonoBehaviour
     DemoMovement player;
     GUIStyle titleStyle, storyStyle, smallStyle, buttonStyle;
     bool ownsPause;
+    bool expanded;
     void Awake() { GetComponent<DemoInteractable>().Activated += Open; }
     void OnDestroy()
     {
@@ -105,7 +106,7 @@ public class EvidenceInspection : MonoBehaviour
         cameraObject.transform.SetParent(previewRoot.transform,false);
         previewCamera = cameraObject.GetComponent<Camera>();
         previewCamera.orthographic = true;
-        previewCamera.orthographicSize = Mathf.Max(b.size.y*.63f,b.size.x*.63f/(1440f/550f));
+        previewCamera.orthographicSize = Mathf.Max(b.size.y*.63f,b.size.x*.63f);
         previewCamera.nearClipPlane = .01f; previewCamera.farClipPlane = 20;
         previewCamera.transform.position = pivot.position + Vector3.back*4;
         previewCamera.transform.LookAt(pivot);
@@ -113,7 +114,7 @@ public class EvidenceInspection : MonoBehaviour
         previewCamera.backgroundColor = Color.clear;
         previewCamera.cullingMask = 1 << PreviewLayer;
         previewCamera.allowHDR = false;
-        preview = new RenderTexture(1440,550,24,RenderTextureFormat.ARGB32) { name="Inspection object preview" };
+        preview = new RenderTexture(640,640,24,RenderTextureFormat.ARGB32) { name="Inspection object preview" };
         previewCamera.targetTexture = preview;
         AddLight("Inspection key",new Vector3(28,-25,0),1.5f,new Color(1,.88f,.73f));
         AddLight("Inspection fill",new Vector3(-20,145,0),0.75f,new Color(.65f,.77f,1));
@@ -139,7 +140,7 @@ public class EvidenceInspection : MonoBehaviour
     {
         if(Active != this) return;
         if(Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }
-        if(Input.GetMouseButton(0) && Input.mousePosition.y > Screen.height*.36f)
+        if(Input.GetMouseButton(0) && new Rect(Screen.width*(1335f/2048f),Screen.height-Screen.width*(401f/2048f),Screen.width*(230f/2048f),Screen.width*(226f/2048f)).Contains(Input.mousePosition))
         {
             previewModel.Rotate(Vector3.up,-Input.GetAxisRaw("Mouse X")*5,Space.World);
             previewModel.Rotate(Vector3.right,Input.GetAxisRaw("Mouse Y")*3,Space.World);
@@ -161,30 +162,28 @@ public class EvidenceInspection : MonoBehaviour
     }
     void OnGUI()
     {
-        if(Active != this) return;
-        GUI.depth=-1000;
-        var matrix=GUI.matrix;
-        var color=GUI.color;
-        GUI.matrix=Matrix4x4.TRS(Vector3.zero,Quaternion.identity,new Vector3(Screen.width/1920f,Screen.height/1080f,1));
-        if(titleStyle==null)
+        if(Active!=this)return;
+        int depth=GUI.depth;var matrix=GUI.matrix;var color=GUI.color;GUI.depth=-10;
+        float width=Screen.width, height=Screen.height;GUI.matrix=Matrix4x4.Scale(new Vector3(width/2048f,width/2048f,1));
+        float h=height*2048f/width;
+        // Preserve the real scene outside the floating field-note card.
+        Rect card=new Rect(1300,94,695,410);StoryUi.Panel(card);
+        GUI.Label(new Rect(1330,122,400,27),"F I E L D   N O T E",StoryUi.Text(15));StoryUi.Rule(new Rect(1330,153,220,1));
+        if(GUI.Button(new Rect(1948,110,32,32),"×",StoryUi.Text(30,true)))Close();
+        if(Active==this)
         {
-            titleStyle=new GUIStyle(GUI.skin.label){fontSize=48,fontStyle=FontStyle.Bold,normal={textColor=new Color(.92f,.87f,.76f)}};
-            storyStyle=new GUIStyle(GUI.skin.label){fontSize=25,wordWrap=true,normal={textColor=new Color(.84f,.84f,.82f)}};
-            smallStyle=new GUIStyle(GUI.skin.label){fontSize=19,normal={textColor=new Color(.66f,.64f,.59f)}};
-            buttonStyle=new GUIStyle(GUI.skin.button){fontSize=23};
+            GUI.DrawTexture(new Rect(1335,175,230,226),preview,ScaleMode.ScaleToFit,true);
+            var titleFont=StoryUi.Text(31);while(titleFont.fontSize>20&&titleFont.CalcHeight(new GUIContent(itemTitle),365)>70)titleFont.fontSize--;GUI.Label(new Rect(1595,192,365,70),itemTitle,titleFont);
+            float ruleY=Mathf.Max(246,192+titleFont.CalcHeight(new GUIContent(itemTitle),365)+10);
+            StoryUi.Rule(new Rect(1595,ruleY,338,1));StoryUi.Fill(new Rect(1595,ruleY,55,2),StoryUi.Gold);
+            string[] parts=story.Split(new[]{"\n\n"},StringSplitOptions.None);
+            var descriptionFont=StoryUi.Text(24);float descriptionY=ruleY+28;float available=400-descriptionY;while(descriptionFont.fontSize>18&&descriptionFont.CalcHeight(new GUIContent(parts[0]),360)>available)descriptionFont.fontSize--;GUI.Label(new Rect(1595,descriptionY,360,available),parts[0],descriptionFont);
+            StoryUi.Rule(new Rect(1330,414,635,1));
+            StoryUi.Book(new Rect(1355,446,27,23));
+            if(GUI.Button(new Rect(1397,444,210,42),expanded?"Less Notes":"More Notes",StoryUi.Text(20)))expanded=!expanded;
+            if(StoryUi.Choice(new Rect(1660,434,303,45),"[Esc]   Return to Investigation",true))Close();
+            if(expanded&&parts.Length>1){StoryUi.Panel(new Rect(1300,517,695,190));GUI.Label(new Rect(1325,538,645,145),parts[1],StoryUi.Text(22));}
         }
-        GUI.DrawTexture(new Rect(0,0,1920,1080),backdrop,ScaleMode.StretchToFill);
-        GUI.color=new Color(.018f,.022f,.03f,.55f); GUI.DrawTexture(new Rect(0,0,1920,1080),Texture2D.whiteTexture);
-        GUI.color=new Color(.6f,.43f,.27f,.8f); GUI.DrawTexture(new Rect(100,103,1720,1),Texture2D.whiteTexture);
-        GUI.DrawTexture(new Rect(250,714,1420,1),Texture2D.whiteTexture);
-        GUI.color=Color.white;
-        GUI.Label(new Rect(100,55,900,35),"FIELD NOTES     /     THE VANISHING",smallStyle);
-        GUI.Label(new Rect(1430,55,400,35),"DRAG TO ROTATE  /  ESC TO CLOSE",smallStyle);
-        GUI.DrawTexture(new Rect(240,120,1440,550),preview,ScaleMode.ScaleToFit,true);
-        GUI.Label(new Rect(250,645,1420,65),itemTitle,titleStyle);
-        GUI.Label(new Rect(250,745,1420,240),story,storyStyle);
-        GUI.Label(new Rect(100,1015,1050,35),"EVIDENCE RECORDED     /     VILLAGE OUTSKIRTS",smallStyle);
-        if(GUI.Button(new Rect(1470,1000,350,55),"Return to investigation",buttonStyle)) Close();
-        GUI.matrix=matrix; GUI.color=color;
+        GUI.matrix=matrix;GUI.color=color;GUI.depth=depth;
     }
 }
