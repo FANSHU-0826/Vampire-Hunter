@@ -13,8 +13,8 @@ Unity 2022.3.62f3 / URP / macOS 开发，迁移至 Windows 时保持同版本。
 ## 打开正确的工程
 
 在 Unity Hub 中添加 **VampireHunter_Demo_Independent** 子文件夹。
-最新场景：`Assets/Demo/Scenes/PrologueSettlement_TerracedInteriors.unity`。
-它包含当前猎人、左手火把、起伏村落、室内窗光、篝火和证人抱拳/交互/指路。
+通过 Unity 的 **Vampire Demo → Open Prologue for Full Playthrough** 打开正式序章 `Assets/Demo/Scenes/Prologue_CastleVista.unity`。
+完成村落调查后，沿山脊林路前往城堡主门，再进入 `Courtyard_Orbit`。切换前的序章与庭院入口保存在本地 Git 分支 `backup/room01-before-castle-20261127`。
 `VampireHunter` 是原始保留工程，不是最新 Demo 入口。
 
 [Windows 下载与打开步骤](WINDOWS_SETUP.md) · [当前开发交接](开发记录/2026-10-30_独立Demo当前交接.md) · [集中开发记录](开发记录/开发记录.md)

@@ -49,8 +49,8 @@ public static class Room01Build
         string output=Path.GetFullPath(Path.Combine("Builds","Room01",filename));
         Directory.CreateDirectory(Path.GetDirectoryName(output));
         var result=BuildPipeline.BuildPlayer(new[] {
-            "Assets/Demo/Scenes/PrologueSettlement_TerracedInteriors.unity",
-            "Assets/Chapters/Courtyard/Scenes/Courtyard_Presentation_PrologueLighting.unity",
+            Room01PlayEntry.OrbitPrologue,
+            Room01PlayEntry.OrbitCourtyard,
             Library
         },output,target,BuildOptions.None);
         if(result.summary.result!=BuildResult.Succeeded)

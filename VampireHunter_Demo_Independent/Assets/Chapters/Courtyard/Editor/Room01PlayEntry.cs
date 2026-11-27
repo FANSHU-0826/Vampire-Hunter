@@ -6,10 +6,9 @@ using UnityEngine.SceneManagement;
 static class Room01PlayEntry
 {
     const string Prologue = "Assets/Demo/Scenes/PrologueSettlement_TerracedInteriors.unity";
-    const string Courtyard = "Assets/Chapters/Courtyard/Scenes/Courtyard_Presentation_PrologueLighting.unity";
 
-    const string OrbitPrologue = "Assets/Demo/Scenes/Prologue_CastleVista.unity";
-    const string OrbitCourtyard = "Assets/Chapters/Courtyard/Scenes/Courtyard_Orbit.unity";
+    internal const string OrbitPrologue = "Assets/Demo/Scenes/Prologue_CastleVista.unity";
+    internal const string OrbitCourtyard = "Assets/Chapters/Courtyard/Scenes/Courtyard_Orbit.unity";
 
     static Room01PlayEntry()
     {
@@ -20,9 +19,9 @@ static class Room01PlayEntry
     static void SetPlayEntry()
     {
         var active = SceneManager.GetActiveScene().path;
-        EditorSceneManager.playModeStartScene = active == Courtyard || active == OrbitPrologue || active == OrbitCourtyard
+        EditorSceneManager.playModeStartScene = active == OrbitPrologue || active == OrbitCourtyard
             ? null
-            : AssetDatabase.LoadAssetAtPath<SceneAsset>(Prologue);
+            : AssetDatabase.LoadAssetAtPath<SceneAsset>(OrbitPrologue);
     }
 
     [MenuItem("Vampire Demo/Open Prologue for Full Playthrough")]
@@ -32,7 +31,12 @@ static class Room01PlayEntry
     static void OpenCourtyard() => OpenScene(OrbitCourtyard);
 
     [MenuItem("Vampire Demo/Open Original Prologue")]
-    static void OpenOriginalPrologue() => OpenScene(Prologue);
+    static void OpenOriginalPrologue()
+    {
+        OpenScene(Prologue);
+        if (SceneManager.GetActiveScene().path == Prologue)
+            EditorSceneManager.playModeStartScene = null;
+    }
 
     static void OpenScene(string path)
     {
