@@ -6,9 +6,17 @@
 
 Unity 2022.3.62f3 / URP / macOS 开发，迁移至 Windows 时保持同版本。
 
-## 跨章节共享人物运动
+## 新人物与战斗动作模组（P11）
 
-**[Player Motion 模块入口](Modules/PlayerMotion/README.md)**：共享玩家 Prefab、导航/攻击/翻滚/受击/死亡、左手火把、章节相机绑定与 A/B 示例。已在两个独立场景实播验证；新章节复用同一份人物实现，剧情与存档留在章节层。现有序章保持原样。
+**[动作模组与操作说明](VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/README.md)** · **[人物与战斗改动总表](开发记录/2026-11-30_新人物与战斗系统改动.md)**
+
+Hooded Rogue 兜帽人物整合已有 Humanoid 动画库、剑与握剑姿势，包含移动、奔跑、翻滚、受击、死亡和拔收剑。左键交替执行完整的右上至左下挥砍与左下至右上反手回挥；R 三段连招保持起手朝向，格挡在原时长内提速播完整动作，保留体能条。收刀完成后隐藏剑身，再次拔刀时恢复显示。
+
+中键锁定最近敌人，滚轮切换，当前目标显示白点；镜头采用平滑跟随、转向限速与墙体避障。测试场景包含四只差异化僵尸，并提供人物／僵尸动作库检查。
+
+在唯一工程 `VampireHunter_Demo_Independent` 中，通过 **Vampire Demo → Combat Test → Open Combat Scene** 打开并 Play。当前模组已接入独立战斗测试，跨章节玩家替换仍待接入；原 [Player Motion 模块](Modules/PlayerMotion/README.md)保留作为既有章节实现。
+
+真实 Unity 战斗验证 **97/97**；既有锁定／镜头专项 **43/43**、R 朝向专项 **32/32**。详见 [P11 验证报告](VampireHunter_Demo_Independent/Evidence/combat-test-20261129/sheathed-sword-p11/REPORT.md)。Windows、独立构建及完整键鼠试玩待验证。
 
 ## 打开正确的工程
 
