@@ -3,15 +3,15 @@
 > 自动生成；源：workflow_state.json + requirements.json + 原始 SCM。不要手工改此派生文件。
 
 
-更新日期：2026-11-08（Asia/Shanghai）。当前阶段：Phase2_S01_Review。
+更新日期：2026-11-30（Asia/Shanghai）。当前阶段：Phase2_S01_Review。
 
 系统明确批准：**0/13**；开发状态为 NotStarted 的系统：**13/13**；基准测试通过：**0/16**。
 
-当前目标：完成独立完整序章 Demo，只使用免费资源。Windows 血迹、断臂、原创徽章及检视保留；最新聚落僵尸外观和动作已接入，Mac 局部战斗/流程联动测试通过。完整连续试玩及美术观感待审，最终游戏系统仍逐份确认。
+带城堡的 Prologue_CastleVista 与 Courtyard_Orbit 已成为 Room 01 的正式序章与庭院，图书馆沿用 LibraryHall_Presentation_Detail。序章包含夜间城堡、山脊林路与城堡主门，使用第三人称环绕视角。切换前的入口与 Unity 源文件保存在本地 Git 分支 backup/room01-before-castle-20261127。 独立CombatTest_20261129的P11在完整收刀后隐藏剑身，拔刀抽出阶段恢复；真实Unity战斗97/97。P8完整普攻、P9的R朝向与P10锁定白点／镜头沿用，既有专项镜头43项、朝向32项通过，用户试玩待反馈。
 
 ## 当前行动
 
-完整序章 Demo 的最新聚落场景已将红色敌人替换为蹒跚追击、外张扣抓的僵尸；Mac 局部 Play Mode 验证追击、检视暂停、命中/落空、检查点重试及导师线索完成通过。下一步完整出生点连续键鼠试玩、观感审阅与 Windows/构建回归。正式系统仍为 0/13 批准。
+在CombatTest_20261129试玩F拔刀／完整收刀后隐藏／再次拔刀恢复，以及P10中键、滚轮、白点与镜头舒适度；正式S01 §9 Q1–Q6仍待审。
 
 - [Demo 目标与第一步草案](02_Systems/DEMO_GOAL_DRAFT.md)：独立 Demo 授权边界；最新实现及证据见当前行动。
 - [S01 v0.1 待审正文](02_Systems/S01_Player_Control.md)：重点看 §9 的 Q1–Q6。
@@ -24,7 +24,7 @@
 
 S02–S13 尚未起草；模板不是初稿。全部 13 份明确确认后才生成 Project_Plan.md / Task_Registry.md；当前没有开发任务 ID 或技术方案批准。
 
-原有 5 份 Markdown 保留；独立工程 Unity 2022.3.62f3 / URP。Mac 最新场景导入与僵尸局部联动已测，完整键鼠、Windows 回归及构建未测。2026-11-08 完整项目源码提交 da392b5 已推送至现有 GitHub main（已按用户确认公开），LFS 本次 125 对象/约156MB 上传完成；同步证据见 Docs/03_Management/Evidence/GITHUB_SYNC_20261108.md。
+独立工程 Unity 2022.3.62f3 / URP / macOS Metal。新版 macOS 构建成功，已核对包内三个场景的顺序并完成 Metal 启动检查。启动日志有两条 NavMesh 代理警告。Windows、完整键鼠流程和长时性能待验。
 
 R/F 123 条都有主责映射，其中 3 条 ENG、2 条 PM。映射率不是细化率、批准率、实现率或测试通过率。T01–T16 的当前状态见测试索引；独立 Demo 的自动播放模式证据见独立工程 Evidence。
 

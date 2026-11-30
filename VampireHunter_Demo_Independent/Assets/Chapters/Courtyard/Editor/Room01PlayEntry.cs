@@ -19,7 +19,7 @@ static class Room01PlayEntry
     static void SetPlayEntry()
     {
         var active = SceneManager.GetActiveScene().path;
-        EditorSceneManager.playModeStartScene = active == OrbitPrologue || active == OrbitCourtyard
+        EditorSceneManager.playModeStartScene = active == OrbitPrologue || active == OrbitCourtyard || active == HoodedRogueReviewTools.ScenePath || active.StartsWith("Assets/Demo/CombatTest_20261129/")
             ? null
             : AssetDatabase.LoadAssetAtPath<SceneAsset>(OrbitPrologue);
     }

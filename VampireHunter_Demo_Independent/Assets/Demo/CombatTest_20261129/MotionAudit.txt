@@ -1,0 +1,53 @@
+P5 / 2026-11-30 completed: existing Sword Attack source 1..0; actual hand and blade verified left-low -> right-high. Full duration retained; strike .64913046..8141304. Historical sampling records below.
+
+P4 / 2026-11-29: Sword Block now plays complete source 0..1 at clip.length / 0.60s speed. Defense .10..40s, cooldown .78s and cost 8 unchanged.
+
+P3 / 2026-11-29: normal = Sword Attack (former Q), cost 22, damage 32, recovery .78, contact .18586956-.35086957. Only light0 + special definitions remain. Q binding removed.
+
+P2 original build sampling below is historical:
+Combat scene build / 2026-11-29T22:13:16.4321650+08:00
+Candidate contact windows derive from limb motion, not a visual approval.
+SAMPLE Armature|Armature min=0 max=11.96047
+Armature|Armature / RightHand / 0.367s peaks=0.759
+SAMPLE Armature|Armature min=0 max=24.79763
+Armature|Armature / RightHand / 3.000s peaks=0.244,0.378,0.517
+SAMPLE Armature|Armature min=0 max=24.79763
+SAMPLE Armature|Armature min=0 max=24.79763
+Armature|Armature / RightHand / 3.000s peaks=0.517
+SAMPLE Armature|Armature min=0 max=24.79763
+Armature|Armature / RightHand / 3.000s peaks=0.517
+NORMAL COMBO candidate boundaries: 0.294, 0.620. Final boundary adjusted using runtime blade sampling (.525-.56 contact).
+SAMPLE Hunter_Attack min=0 max=24.59443
+Hunter_Attack / RightHand / 1.533s peaks=0.261
+SAMPLE mixamo.com min=0 max=6.568273
+mixamo.com / RightHand / 3.267s peaks=0.663
+SAMPLE mixamo.com min=0 max=6.568273
+mixamo.com / RightHand / 3.267s peaks=0.204,0.403,0.663
+SAMPLE zombie attack min=0 max=5.208693
+zombie attack / RightHand / 4.633s peaks=0.173
+SAMPLE zombie punching min=0 max=6.434987
+zombie punching / RightHand / 1.000s peaks=0.610
+SAMPLE zombie punching (2) min=0 max=7.855288
+zombie punching (2) / RightHand / 3.833s peaks=0.335
+SAMPLE zombie kicking min=0 max=8.136938
+zombie kicking / RightFoot / 3.233s peaks=0.211
+SAMPLE zombie kicking (2) min=0 max=5.381607
+zombie kicking (2) / RightFoot / 3.433s peaks=0.356
+SAMPLE zombie headbutt min=0 max=2.277568
+zombie headbutt / Head / 2.467s peaks=0.490
+SAMPLE zombie attack min=0 max=5.208693
+zombie attack / RightHand / 4.633s peaks=0.173
+SAMPLE zombie punching min=0 max=6.434998
+zombie punching / RightHand / 1.000s peaks=0.610
+
+P6 / 2026-11-30: Sword Attack normal pair: light0 source 0..0.40, light1 source 0.40..0; source contact .18586956..35086957 remapped per direction. Continuation uses actual source pose and .055s blend; single click finishes source .40..1 recovery without damage. Cost22/damage32 each. Unity Play Mode84/84; existing clips unchanged. Evidence: alternating-p6/REPORT.md.
+
+P7 / 2026-11-30: user rejected P6 reversed downstroke as not a recognizable rising backhand. Replace light1 with existing Light Slash A source 1..0.58, speed .28, duration ~.55s, contact phase .10..88; blend .10s. Blade rises in front to own right, not merely hand displacement. Downstroke continuation memory lasts through original full recovery + .65s. Remove legacy Light Slash Recovery from second normal. Unity Play Mode 88/88; dual-view actual recording in rising-cut-p7/preview.
+
+P8 / 2026-11-30: user selected original downstroke + isolated full P5. light0 Sword Attack 0..1 rate1; light1 Sword Attack 1..0 rate1; each1.533s, cost22/damage32. Contact .18586956..35086957 and .64913043..81413044. Full source ranges kept; normal continuation waits Finished, queues through remaining duration, no dynamic rebasing. End-to-start source matches at1 and0, blend .08s. Real Unity87/87; full-pair-p8/preview/left-click-pair.gif.
+
+P9 / 2026-11-30: R facing probe found nearby/locked implicit FaceTarget changed controller yaw +34.5085deg; empty swing0deg. Player special now commits desiredFacing to current transform.forward at BeginAttack, without changing animated pose or ending blend. Five post-fix headings keep root drift0deg; natural pelvis twist retained, return max step.1602deg at60fps. Facing32/32 and combat87/87.
+
+P10 / 2026-11-30: nearest-visible MMB toggle, wheel cycle with debounce and immediate target synchronization. CombatCameraRig uses matched damped orbit/rotation, lock deadzone and rate limit, root pivot, retained unlock angle, safe obstruction retract and delayed outward recovery. White dot tracks selected root chest anchor. No animation or Fighter source changes. View43/43, combat87/87, R facing32/32.
+
+P11 / 2026-11-30: hide sword when unequipped after full sheathe; preserve visibility through sheathing, reveal on draw source .35. Existing motion assets and timing unchanged. Real Unity97/97 including10 visibility/state checks. Evidence: sheathed-sword-p11/REPORT.md.
