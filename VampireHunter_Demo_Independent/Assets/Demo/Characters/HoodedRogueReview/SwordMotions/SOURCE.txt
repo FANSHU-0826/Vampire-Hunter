@@ -1,0 +1,6 @@
+Animations by Quaternius, Universal Animation Library / Universal Animation Library 2.
+CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+https://quaternius.itch.io/universal-animation-library-2
+https://kinemiq.app/free-sword-animations/
+KinemIQ public CC0 previews were downloaded as GLB and converted to FBX at 30 fps.
+Source GLB names match these FBX filenames. Unity uses humanoid retargeting.
