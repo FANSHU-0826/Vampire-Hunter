@@ -1,0 +1,59 @@
+Blood Beast runtime / 2026-11-30T19:07:28.2425190+08:00
+Unity 2022.3.62f3 macOS Metal
+PASS Existing four Zombies plus one Beast in same combat scene
+PASS Beast keeps original Generic skeleton
+PASS 13 dynamic + 5 static + 2 authored motion entries
+PASS 55 skinned bones
+PASS URP shader and correctly imported normal map
+PASS Pounce apex has continuous sampled positions (max seam delta=1.490116E-08)
+PASS Middle-button lock system targets Generic Blood Beast
+PASS Playable evaluates Bite_Action
+PASS Playable evaluates Crouch_Action
+PASS Playable evaluates Death_Action
+PASS Playable evaluates Eating_Action
+PASS Playable evaluates Idle2_Action
+PASS Playable evaluates JumpIn_Action
+PASS Playable evaluates JumpOut_Action
+PASS Playable evaluates Punch_Action
+PASS Playable evaluates Roar_Action
+PASS Playable evaluates Sniff_Action
+PASS Playable evaluates Walk1_Action
+PASS Playable evaluates Walk2_Action
+PASS Playable evaluates Idle1_Action
+PASS Playable evaluates A_Pose
+PASS Playable evaluates Crouch_Pose
+PASS Playable evaluates Idle_Pose
+PASS Playable evaluates Roar_Pose
+PASS Playable evaluates Slide
+PASS Playable evaluates Recoil
+PASS Recoil skin bones remain within character bounds (max radius=2.067282)
+PASS Baked recoil mesh has finite character-scale extents ((2.13, 1.54, 2.57))
+PASS Playable evaluates Pounce
+PASS claws animated contact damages Hunter (28)
+PASS claws per-window hit deduplication
+PASS claws finishes and returns to locomotion
+PASS bite animated contact damages Hunter (20)
+PASS bite per-window hit deduplication
+PASS bite finishes and returns to locomotion
+PASS pounce animated contact damages Hunter (26)
+PASS pounce per-window hit deduplication
+PASS pounce finishes and returns to locomotion
+PASS Pounce translates to committed destination
+PASS Hunter blade deals exactly 32 to Generic Beast
+PASS Beast records damage transaction
+PASS Hunter strike interrupts Beast wind-up into authored recoil
+PASS Generic hit animation is used
+PASS Interrupted bite cannot emit stale damage
+PASS Timed guard parries Beast animated claw
+PASS Parry staggers Beast
+PASS Dodge escapes committed pounce without damage
+PASS Out-of-range bite misses
+PASS Wall blocks Beast contact
+PASS Pause freezes pounce translation and animation
+PASS Independent Beast AI starts distance-based attacks
+PASS Autonomous Beast can damage live Hunter
+PASS Lethal damage uses Beast death
+PASS Complete original death reaches terminal pose
+PASS Dead Beast rejects commands
+PASS Generic corpse stays grounded without Humanoid floor correction
+RESULT passed=56 failed=0

@@ -1,0 +1,631 @@
+frame,time,stage,beast_state,motion,phase,hero_hp,beast_hp,hero_hits,beast_hits
+0,0.302,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.000,100,136,0,0
+1,0.335,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.028,100,136,0,0
+1,0.368,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.056,100,136,0,0
+2,0.402,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.083,100,136,0,0
+2,0.435,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.111,100,136,0,0
+3,0.468,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.139,100,136,0,0
+3,0.502,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.167,100,136,0,0
+4,0.535,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.194,100,136,0,0
+4,0.568,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.222,100,136,0,0
+5,0.602,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.250,100,136,0,0
+5,0.635,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.278,100,136,0,0
+6,0.668,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.306,86,136,0,1
+6,0.702,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.333,86,136,0,1
+7,0.735,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.361,86,136,0,1
+7,0.768,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.389,86,136,0,1
+8,0.802,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.417,86,136,0,1
+8,0.835,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.444,86,136,0,1
+9,0.868,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.472,86,136,0,1
+9,0.902,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.500,86,136,0,1
+10,0.935,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.528,86,136,0,1
+10,0.968,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.556,72,136,0,2
+11,1.002,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.583,72,136,0,2
+11,1.035,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.611,72,136,0,2
+12,1.068,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.639,72,136,0,2
+12,1.102,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.667,72,136,0,2
+13,1.135,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.694,72,136,0,2
+13,1.168,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.722,72,136,0,2
+14,1.202,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.750,72,136,0,2
+14,1.235,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.778,72,136,0,2
+15,1.268,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.806,72,136,0,2
+15,1.302,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.833,72,136,0,2
+16,1.335,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.861,72,136,0,2
+16,1.368,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.889,72,136,0,2
+17,1.402,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.917,72,136,0,2
+17,1.435,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.944,72,136,0,2
+18,1.468,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,0.972,72,136,0,2
+18,1.502,Beast claws hit Hunter / interrupted attack,Attack,Punch_Action,1.000,72,136,0,2
+19,1.535,Beast claws hit Hunter / interrupted attack,Free,Idle2_Action,0.007,72,136,0,2
+19,1.568,Beast claws hit Hunter / interrupted attack,Free,Idle2_Action,0.014,72,136,0,2
+20,1.602,Beast claws hit Hunter / interrupted attack,Free,Idle2_Action,0.021,72,136,0,2
+20,1.635,Beast claws hit Hunter / interrupted attack,Free,Idle2_Action,0.028,72,136,0,2
+21,1.668,Beast claws hit Hunter / interrupted attack,Free,Idle2_Action,0.034,72,136,0,2
+21,1.702,Beast claws hit Hunter / interrupted attack,Free,Idle2_Action,0.041,72,136,0,2
+22,1.735,Beast claws hit Hunter / interrupted attack,Free,Idle2_Action,0.048,72,136,0,2
+22,1.768,Beast claws hit Hunter / interrupted attack,Free,Idle2_Action,0.055,72,136,0,2
+23,1.802,Beast claws hit Hunter / interrupted attack,Free,Idle2_Action,0.062,72,136,0,2
+23,1.835,Beast claws hit Hunter / interrupted attack,Free,Idle2_Action,0.069,72,136,0,2
+24,1.868,Beast claws hit Hunter / interrupted attack,Free,Idle2_Action,0.076,72,136,0,2
+24,1.902,Beast claws hit Hunter / interrupted attack,Free,Idle2_Action,0.083,72,136,0,2
+25,1.935,Beast claws hit Hunter / interrupted attack,Free,Idle2_Action,0.090,72,136,0,2
+25,1.968,Hunter blade hit / Beast recoil,Free,Idle2_Action,0.096,72,136,0,2
+26,2.002,Hunter blade hit / Beast recoil,Free,Idle2_Action,0.103,72,136,0,2
+26,2.035,Hunter blade hit / Beast recoil,Free,Idle2_Action,0.110,72,136,0,2
+27,2.068,Hunter blade hit / Beast recoil,Free,Idle2_Action,0.117,72,136,0,2
+27,2.102,Hunter blade hit / Beast recoil,Free,Idle2_Action,0.124,72,136,0,2
+28,2.135,Hunter blade hit / Beast recoil,Free,Idle2_Action,0.131,72,136,0,2
+28,2.168,Hunter blade hit / Beast recoil,Free,Idle2_Action,0.138,72,136,0,2
+29,2.202,Hunter blade hit / Beast recoil,Free,Idle2_Action,0.145,72,136,0,2
+29,2.235,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.007,72,136,0,2
+30,2.268,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.014,72,136,0,2
+30,2.302,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.021,72,136,0,2
+31,2.335,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.028,72,136,0,2
+31,2.368,Hunter blade hit / Beast recoil,Hurt,Recoil,0.000,72,104,1,2
+32,2.402,Hunter blade hit / Beast recoil,Hurt,Recoil,0.054,72,104,1,2
+32,2.435,Hunter blade hit / Beast recoil,Hurt,Recoil,0.108,72,104,1,2
+33,2.468,Hunter blade hit / Beast recoil,Hurt,Recoil,0.161,72,104,1,2
+33,2.502,Hunter blade hit / Beast recoil,Hurt,Recoil,0.215,72,104,1,2
+34,2.535,Hunter blade hit / Beast recoil,Hurt,Recoil,0.269,72,104,1,2
+34,2.568,Hunter blade hit / Beast recoil,Hurt,Recoil,0.323,72,104,1,2
+35,2.602,Hunter blade hit / Beast recoil,Hurt,Recoil,0.376,72,104,1,2
+35,2.635,Hunter blade hit / Beast recoil,Hurt,Recoil,0.430,72,104,1,2
+36,2.668,Hunter blade hit / Beast recoil,Hurt,Recoil,0.484,72,104,1,2
+36,2.702,Hunter blade hit / Beast recoil,Hurt,Recoil,0.538,72,104,1,2
+37,2.735,Hunter blade hit / Beast recoil,Hurt,Recoil,0.591,72,104,1,2
+37,2.768,Hunter blade hit / Beast recoil,Hurt,Recoil,0.645,72,104,1,2
+38,2.802,Hunter blade hit / Beast recoil,Hurt,Recoil,0.699,72,104,1,2
+38,2.835,Hunter blade hit / Beast recoil,Hurt,Recoil,0.753,72,104,1,2
+39,2.868,Hunter blade hit / Beast recoil,Hurt,Recoil,0.806,72,104,1,2
+39,2.902,Hunter blade hit / Beast recoil,Hurt,Recoil,0.860,72,104,1,2
+40,2.935,Hunter blade hit / Beast recoil,Hurt,Recoil,0.914,72,104,1,2
+40,2.968,Hunter blade hit / Beast recoil,Hurt,Recoil,0.968,72,104,1,2
+41,3.002,Hunter blade hit / Beast recoil,Hurt,Recoil,1.000,72,104,1,2
+41,3.035,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.007,72,104,1,2
+42,3.068,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.014,72,104,1,2
+42,3.102,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.021,72,104,1,2
+43,3.135,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.028,72,104,1,2
+43,3.168,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.034,72,104,1,2
+44,3.202,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.041,72,104,1,2
+44,3.235,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.048,72,104,1,2
+45,3.268,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.055,72,104,1,2
+45,3.302,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.062,72,104,1,2
+46,3.335,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.069,72,104,1,2
+46,3.368,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.076,72,104,1,2
+47,3.402,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.083,72,104,1,2
+47,3.435,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.090,72,104,1,2
+48,3.468,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.096,72,104,1,2
+48,3.502,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.103,72,104,1,2
+49,3.535,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.110,72,104,1,2
+49,3.568,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.117,72,104,1,2
+50,3.602,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.124,72,104,1,2
+50,3.635,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.131,72,104,1,2
+51,3.668,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.138,72,104,1,2
+51,3.702,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.145,72,104,1,2
+52,3.735,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.152,72,104,1,2
+52,3.768,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.158,72,104,1,2
+53,3.802,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.165,72,104,1,2
+53,3.835,Hunter blade hit / Beast recoil,Free,Idle1_Action,0.172,72,104,1,2
+54,3.868,Bite hits Hunter,Attack,Bite_Action,0.000,72,104,1,2
+54,3.902,Bite hits Hunter,Attack,Bite_Action,0.021,72,104,1,2
+55,3.935,Bite hits Hunter,Attack,Bite_Action,0.042,72,104,1,2
+55,3.968,Bite hits Hunter,Attack,Bite_Action,0.063,72,104,1,2
+56,4.002,Bite hits Hunter,Attack,Bite_Action,0.083,72,104,1,2
+56,4.035,Bite hits Hunter,Attack,Bite_Action,0.104,72,104,1,2
+57,4.068,Bite hits Hunter,Attack,Bite_Action,0.125,72,104,1,2
+57,4.102,Bite hits Hunter,Attack,Bite_Action,0.146,72,104,1,2
+58,4.135,Bite hits Hunter,Attack,Bite_Action,0.167,72,104,1,2
+58,4.168,Bite hits Hunter,Attack,Bite_Action,0.188,72,104,1,2
+59,4.202,Bite hits Hunter,Attack,Bite_Action,0.208,72,104,1,2
+59,4.235,Bite hits Hunter,Attack,Bite_Action,0.229,72,104,1,2
+60,4.268,Bite hits Hunter,Attack,Bite_Action,0.250,72,104,1,2
+60,4.302,Bite hits Hunter,Attack,Bite_Action,0.271,72,104,1,2
+61,4.335,Bite hits Hunter,Attack,Bite_Action,0.292,72,104,1,2
+61,4.368,Bite hits Hunter,Attack,Bite_Action,0.313,72,104,1,2
+62,4.402,Bite hits Hunter,Attack,Bite_Action,0.333,72,104,1,2
+62,4.435,Bite hits Hunter,Attack,Bite_Action,0.354,72,104,1,2
+63,4.468,Bite hits Hunter,Attack,Bite_Action,0.375,72,104,1,2
+63,4.502,Bite hits Hunter,Attack,Bite_Action,0.396,72,104,1,2
+64,4.535,Bite hits Hunter,Attack,Bite_Action,0.417,72,104,1,2
+64,4.568,Bite hits Hunter,Attack,Bite_Action,0.438,72,104,1,2
+65,4.602,Bite hits Hunter,Attack,Bite_Action,0.458,72,104,1,2
+65,4.635,Bite hits Hunter,Attack,Bite_Action,0.479,72,104,1,2
+66,4.668,Bite hits Hunter,Attack,Bite_Action,0.500,72,104,1,2
+66,4.702,Bite hits Hunter,Attack,Bite_Action,0.521,72,104,1,2
+67,4.735,Bite hits Hunter,Attack,Bite_Action,0.542,72,104,1,2
+67,4.768,Bite hits Hunter,Attack,Bite_Action,0.563,72,104,1,2
+68,4.802,Bite hits Hunter,Attack,Bite_Action,0.583,52,104,1,3
+68,4.835,Bite hits Hunter,Attack,Bite_Action,0.604,52,104,1,3
+69,4.868,Bite hits Hunter,Attack,Bite_Action,0.625,52,104,1,3
+69,4.902,Bite hits Hunter,Attack,Bite_Action,0.646,52,104,1,3
+70,4.935,Bite hits Hunter,Attack,Bite_Action,0.667,52,104,1,3
+70,4.968,Bite hits Hunter,Attack,Bite_Action,0.687,52,104,1,3
+71,5.002,Bite hits Hunter,Attack,Bite_Action,0.708,52,104,1,3
+71,5.035,Bite hits Hunter,Attack,Bite_Action,0.729,52,104,1,3
+72,5.068,Bite hits Hunter,Attack,Bite_Action,0.750,52,104,1,3
+72,5.102,Bite hits Hunter,Attack,Bite_Action,0.771,52,104,1,3
+73,5.135,Bite hits Hunter,Attack,Bite_Action,0.792,52,104,1,3
+73,5.168,Bite hits Hunter,Attack,Bite_Action,0.813,52,104,1,3
+74,5.202,Bite hits Hunter,Attack,Bite_Action,0.833,52,104,1,3
+74,5.235,Bite hits Hunter,Attack,Bite_Action,0.854,52,104,1,3
+75,5.268,Bite hits Hunter,Attack,Bite_Action,0.875,52,104,1,3
+75,5.302,Bite hits Hunter,Attack,Bite_Action,0.896,52,104,1,3
+76,5.335,Bite hits Hunter,Attack,Bite_Action,0.917,52,104,1,3
+76,5.368,Bite hits Hunter,Attack,Bite_Action,0.938,52,104,1,3
+77,5.402,Bite hits Hunter,Attack,Bite_Action,0.958,52,104,1,3
+77,5.435,Bite hits Hunter,Attack,Bite_Action,0.979,52,104,1,3
+78,5.468,Bite hits Hunter,Attack,Bite_Action,1.000,52,104,1,3
+78,5.502,Bite hits Hunter,Free,Idle2_Action,0.007,52,104,1,3
+79,5.535,Bite hits Hunter,Free,Idle2_Action,0.014,52,104,1,3
+79,5.568,Bite hits Hunter,Free,Idle2_Action,0.021,52,104,1,3
+80,5.602,Bite hits Hunter,Free,Idle2_Action,0.028,52,104,1,3
+80,5.635,Bite hits Hunter,Free,Idle2_Action,0.034,52,104,1,3
+81,5.668,Bite hits Hunter,Free,Idle2_Action,0.041,52,104,1,3
+81,5.702,Bite hits Hunter,Free,Idle2_Action,0.048,52,104,1,3
+82,5.735,Bite hits Hunter,Free,Idle2_Action,0.055,52,104,1,3
+82,5.768,Bite hits Hunter,Free,Idle2_Action,0.062,52,104,1,3
+83,5.802,Bite hits Hunter,Free,Idle2_Action,0.069,52,104,1,3
+83,5.835,Bite hits Hunter,Free,Idle2_Action,0.076,52,104,1,3
+84,5.868,Timed guard / Beast stagger,Attack,Punch_Action,0.000,52,104,1,3
+84,5.902,Timed guard / Beast stagger,Attack,Punch_Action,0.028,52,104,1,3
+85,5.935,Timed guard / Beast stagger,Attack,Punch_Action,0.056,52,104,1,3
+85,5.968,Timed guard / Beast stagger,Attack,Punch_Action,0.083,52,104,1,3
+86,6.002,Timed guard / Beast stagger,Attack,Punch_Action,0.111,52,104,1,3
+86,6.035,Timed guard / Beast stagger,Attack,Punch_Action,0.139,52,104,1,3
+87,6.068,Timed guard / Beast stagger,Attack,Punch_Action,0.167,52,104,1,3
+87,6.102,Timed guard / Beast stagger,Attack,Punch_Action,0.194,52,104,1,3
+88,6.135,Timed guard / Beast stagger,Attack,Punch_Action,0.222,52,104,1,3
+88,6.168,Timed guard / Beast stagger,Attack,Punch_Action,0.250,52,104,1,3
+89,6.202,Timed guard / Beast stagger,Attack,Punch_Action,0.278,52,104,1,3
+89,6.235,Timed guard / Beast stagger,Hurt,Recoil,0.000,52,104,1,3
+90,6.268,Timed guard / Beast stagger,Hurt,Recoil,0.054,52,104,1,3
+90,6.302,Timed guard / Beast stagger,Hurt,Recoil,0.108,52,104,1,3
+91,6.335,Timed guard / Beast stagger,Hurt,Recoil,0.161,52,104,1,3
+91,6.368,Timed guard / Beast stagger,Hurt,Recoil,0.215,52,104,1,3
+92,6.402,Timed guard / Beast stagger,Hurt,Recoil,0.269,52,104,1,3
+92,6.435,Timed guard / Beast stagger,Hurt,Recoil,0.323,52,104,1,3
+93,6.468,Timed guard / Beast stagger,Hurt,Recoil,0.376,52,104,1,3
+93,6.502,Timed guard / Beast stagger,Hurt,Recoil,0.430,52,104,1,3
+94,6.535,Timed guard / Beast stagger,Hurt,Recoil,0.484,52,104,1,3
+94,6.568,Timed guard / Beast stagger,Hurt,Recoil,0.538,52,104,1,3
+95,6.602,Timed guard / Beast stagger,Hurt,Recoil,0.591,52,104,1,3
+95,6.635,Timed guard / Beast stagger,Hurt,Recoil,0.645,52,104,1,3
+96,6.668,Timed guard / Beast stagger,Hurt,Recoil,0.699,52,104,1,3
+96,6.702,Timed guard / Beast stagger,Hurt,Recoil,0.753,52,104,1,3
+97,6.735,Timed guard / Beast stagger,Hurt,Recoil,0.806,52,104,1,3
+97,6.768,Timed guard / Beast stagger,Hurt,Recoil,0.860,52,104,1,3
+98,6.802,Timed guard / Beast stagger,Hurt,Recoil,0.914,52,104,1,3
+98,6.835,Timed guard / Beast stagger,Hurt,Recoil,0.968,52,104,1,3
+99,6.868,Timed guard / Beast stagger,Hurt,Recoil,1.000,52,104,1,3
+99,6.902,Timed guard / Beast stagger,Free,Idle1_Action,0.007,52,104,1,3
+100,6.935,Timed guard / Beast stagger,Free,Idle1_Action,0.014,52,104,1,3
+100,6.968,Timed guard / Beast stagger,Free,Idle1_Action,0.021,52,104,1,3
+101,7.002,Timed guard / Beast stagger,Free,Idle1_Action,0.028,52,104,1,3
+101,7.035,Timed guard / Beast stagger,Free,Idle1_Action,0.034,52,104,1,3
+102,7.068,Timed guard / Beast stagger,Free,Idle1_Action,0.041,52,104,1,3
+102,7.102,Timed guard / Beast stagger,Free,Idle1_Action,0.048,52,104,1,3
+103,7.135,Timed guard / Beast stagger,Free,Idle1_Action,0.055,52,104,1,3
+103,7.168,Timed guard / Beast stagger,Free,Idle1_Action,0.062,52,104,1,3
+104,7.202,Timed guard / Beast stagger,Free,Idle1_Action,0.069,52,104,1,3
+104,7.235,Timed guard / Beast stagger,Free,Idle1_Action,0.076,52,104,1,3
+105,7.268,Timed guard / Beast stagger,Free,Idle1_Action,0.083,52,104,1,3
+105,7.302,Timed guard / Beast stagger,Free,Idle1_Action,0.090,52,104,1,3
+106,7.335,Timed guard / Beast stagger,Free,Idle1_Action,0.096,52,104,1,3
+106,7.368,Timed guard / Beast stagger,Free,Idle1_Action,0.103,52,104,1,3
+107,7.402,Timed guard / Beast stagger,Free,Idle1_Action,0.110,52,104,1,3
+107,7.435,Timed guard / Beast stagger,Free,Idle1_Action,0.117,52,104,1,3
+108,7.468,Timed guard / Beast stagger,Free,Idle1_Action,0.124,52,104,1,3
+108,7.502,Timed guard / Beast stagger,Free,Idle1_Action,0.131,52,104,1,3
+109,7.535,Timed guard / Beast stagger,Free,Idle1_Action,0.138,52,104,1,3
+109,7.568,Timed guard / Beast stagger,Free,Idle1_Action,0.145,52,104,1,3
+110,7.602,Pounce wind-up,Free,Idle1_Action,0.152,52,104,1,3
+110,7.635,Pounce wind-up,Free,Idle1_Action,0.158,52,104,1,3
+111,7.668,Pounce wind-up,Free,Idle1_Action,0.165,52,104,1,3
+111,7.702,Pounce wind-up,Free,Idle1_Action,0.172,52,104,1,3
+112,7.735,Pounce wind-up,Free,Idle1_Action,0.179,52,104,1,3
+112,7.768,Pounce wind-up,Free,Idle1_Action,0.186,52,104,1,3
+113,7.802,Pounce wind-up,Free,Idle1_Action,0.193,52,104,1,3
+113,7.835,Pounce wind-up,Free,Idle1_Action,0.200,52,104,1,3
+114,7.868,Pounce wind-up,Free,Idle1_Action,0.207,52,104,1,3
+114,7.902,Pounce wind-up,Free,Idle1_Action,0.213,52,104,1,3
+115,7.935,Pounce wind-up,Free,Idle1_Action,0.220,52,104,1,3
+115,7.968,Pounce wind-up,Free,Idle1_Action,0.227,52,104,1,3
+116,8.002,Pounce wind-up,Free,Idle1_Action,0.234,52,104,1,3
+116,8.035,Pounce wind-up,Free,Idle1_Action,0.241,52,104,1,3
+117,8.068,Pounce wind-up,Free,Idle1_Action,0.248,52,104,1,3
+117,8.102,Pounce wind-up,Free,Idle1_Action,0.255,52,104,1,3
+118,8.135,Pounce wind-up,Free,Idle1_Action,0.262,52,104,1,3
+118,8.168,Pounce wind-up,Free,Idle1_Action,0.269,52,104,1,3
+119,8.202,Pounce wind-up,Free,Idle1_Action,0.275,52,104,1,3
+119,8.235,Pounce wind-up,Free,Idle1_Action,0.282,52,104,1,3
+120,8.268,Pounce wind-up,Free,Idle1_Action,0.289,52,104,1,3
+120,8.302,Pounce wind-up,Free,Idle1_Action,0.296,52,104,1,3
+121,8.335,Pounce wind-up,Free,Idle1_Action,0.303,52,104,1,3
+121,8.368,Pounce wind-up,Free,Idle1_Action,0.310,52,104,1,3
+122,8.402,Pounce wind-up,Free,Idle1_Action,0.317,52,104,1,3
+122,8.435,Pounce wind-up,Free,Idle1_Action,0.324,52,104,1,3
+123,8.468,Pounce wind-up,Free,Idle1_Action,0.331,52,104,1,3
+123,8.502,Pounce wind-up,Free,Idle1_Action,0.337,52,104,1,3
+124,8.535,Pounce wind-up,Free,Idle1_Action,0.344,52,104,1,3
+124,8.568,Pounce wind-up,Free,Idle1_Action,0.351,52,104,1,3
+125,8.602,Pounce wind-up,Free,Idle1_Action,0.358,52,104,1,3
+125,8.635,Pounce wind-up,Free,Idle1_Action,0.365,52,104,1,3
+126,8.668,Pounce wind-up,Free,Idle1_Action,0.372,52,104,1,3
+126,8.702,Pounce wind-up,Intro,Crouch_Action,0.000,52,104,1,3
+127,8.735,Pounce wind-up,Intro,Crouch_Action,0.051,52,104,1,3
+127,8.768,Pounce wind-up,Intro,Crouch_Action,0.102,52,104,1,3
+128,8.802,Pounce wind-up,Intro,Crouch_Action,0.153,52,104,1,3
+128,8.835,Pounce wind-up,Intro,Crouch_Action,0.204,52,104,1,3
+129,8.868,Pounce wind-up,Intro,Crouch_Action,0.255,52,104,1,3
+129,8.902,Pounce wind-up,Intro,Crouch_Action,0.306,52,104,1,3
+130,8.935,Pounce wind-up,Intro,Crouch_Action,0.357,52,104,1,3
+130,8.968,Pounce wind-up,Intro,Crouch_Action,0.408,52,104,1,3
+131,9.002,Pounce wind-up,Intro,Crouch_Action,0.459,52,104,1,3
+131,9.035,Pounce wind-up,Intro,Crouch_Action,0.510,52,104,1,3
+132,9.068,Pounce wind-up,Intro,Crouch_Action,0.561,52,104,1,3
+132,9.102,Pounce wind-up,Intro,Crouch_Action,0.612,52,104,1,3
+133,9.135,Pounce wind-up,Intro,Crouch_Action,0.663,52,104,1,3
+133,9.168,Pounce wind-up,Intro,Crouch_Action,0.714,52,104,1,3
+134,9.202,Pounce wind-up,Intro,Crouch_Action,0.765,52,104,1,3
+134,9.235,Pounce wind-up,Intro,Crouch_Action,0.816,52,104,1,3
+135,9.268,Pounce wind-up,Intro,Crouch_Action,0.867,52,104,1,3
+135,9.302,Pounce wind-up,Intro,Crouch_Action,0.918,52,104,1,3
+136,9.335,Pounce wind-up,Intro,Crouch_Action,0.969,52,104,1,3
+136,9.368,Pounce wind-up,Intro,Crouch_Action,1.000,52,104,1,3
+137,9.402,Committed pounce / Hunter dodge,Attack,Pounce,0.000,52,104,1,3
+137,9.435,Committed pounce / Hunter dodge,Attack,Pounce,0.024,52,104,1,3
+138,9.468,Committed pounce / Hunter dodge,Attack,Pounce,0.048,52,104,1,3
+138,9.502,Committed pounce / Hunter dodge,Attack,Pounce,0.072,52,104,1,3
+139,9.535,Committed pounce / Hunter dodge,Attack,Pounce,0.096,52,104,1,3
+139,9.568,Committed pounce / Hunter dodge,Attack,Pounce,0.121,52,104,1,3
+140,9.602,Committed pounce / Hunter dodge,Attack,Pounce,0.145,52,104,1,3
+140,9.635,Committed pounce / Hunter dodge,Attack,Pounce,0.169,52,104,1,3
+141,9.668,Committed pounce / Hunter dodge,Attack,Pounce,0.193,52,104,1,3
+141,9.702,Committed pounce / Hunter dodge,Attack,Pounce,0.217,52,104,1,3
+142,9.735,Committed pounce / Hunter dodge,Attack,Pounce,0.241,52,104,1,3
+142,9.768,Committed pounce / Hunter dodge,Attack,Pounce,0.265,52,104,1,3
+143,9.802,Committed pounce / Hunter dodge,Attack,Pounce,0.289,52,104,1,3
+143,9.835,Committed pounce / Hunter dodge,Attack,Pounce,0.313,52,104,1,3
+144,9.868,Committed pounce / Hunter dodge,Attack,Pounce,0.338,52,104,1,3
+144,9.902,Committed pounce / Hunter dodge,Attack,Pounce,0.362,52,104,1,3
+145,9.935,Committed pounce / Hunter dodge,Attack,Pounce,0.386,52,104,1,3
+145,9.968,Committed pounce / Hunter dodge,Attack,Pounce,0.410,52,104,1,3
+146,10.002,Committed pounce / Hunter dodge,Attack,Pounce,0.434,52,104,1,3
+146,10.035,Committed pounce / Hunter dodge,Attack,Pounce,0.458,52,104,1,3
+147,10.068,Committed pounce / Hunter dodge,Attack,Pounce,0.482,52,104,1,3
+147,10.102,Committed pounce / Hunter dodge,Attack,Pounce,0.506,52,104,1,3
+148,10.135,Committed pounce / Hunter dodge,Attack,Pounce,0.530,52,104,1,3
+148,10.168,Committed pounce / Hunter dodge,Attack,Pounce,0.555,52,104,1,3
+149,10.202,Committed pounce / Hunter dodge,Attack,Pounce,0.579,52,104,1,3
+149,10.235,Committed pounce / Hunter dodge,Attack,Pounce,0.603,52,104,1,3
+150,10.268,Committed pounce / Hunter dodge,Attack,Pounce,0.627,52,104,1,3
+150,10.302,Committed pounce / Hunter dodge,Attack,Pounce,0.651,52,104,1,3
+151,10.335,Committed pounce / Hunter dodge,Attack,Pounce,0.675,52,104,1,3
+151,10.368,Committed pounce / Hunter dodge,Attack,Pounce,0.699,52,104,1,3
+152,10.402,Committed pounce / Hunter dodge,Attack,Pounce,0.723,52,104,1,3
+152,10.435,Committed pounce / Hunter dodge,Attack,Pounce,0.747,52,104,1,3
+153,10.468,Committed pounce / Hunter dodge,Attack,Pounce,0.772,52,104,1,3
+153,10.502,Committed pounce / Hunter dodge,Attack,Pounce,0.796,52,104,1,3
+154,10.535,Committed pounce / Hunter dodge,Attack,Pounce,0.820,52,104,1,3
+154,10.568,Committed pounce / Hunter dodge,Attack,Pounce,0.844,52,104,1,3
+155,10.602,Committed pounce / Hunter dodge,Attack,Pounce,0.868,52,104,1,3
+155,10.635,Committed pounce / Hunter dodge,Attack,Pounce,0.892,52,104,1,3
+156,10.668,Committed pounce / Hunter dodge,Attack,Pounce,0.916,52,104,1,3
+156,10.702,Committed pounce / Hunter dodge,Attack,Pounce,0.940,52,104,1,3
+157,10.735,Committed pounce / Hunter dodge,Attack,Pounce,0.965,52,104,1,3
+157,10.768,Committed pounce / Hunter dodge,Attack,Pounce,0.989,52,104,1,3
+158,10.802,Committed pounce / Hunter dodge,Attack,Pounce,1.000,52,104,1,3
+158,10.835,Committed pounce / Hunter dodge,Free,Idle2_Action,0.007,52,104,1,3
+159,10.868,Committed pounce / Hunter dodge,Free,Idle2_Action,0.014,52,104,1,3
+159,10.902,Committed pounce / Hunter dodge,Free,Idle2_Action,0.021,52,104,1,3
+160,10.935,Committed pounce / Hunter dodge,Free,Idle2_Action,0.028,52,104,1,3
+160,10.968,Committed pounce / Hunter dodge,Free,Idle2_Action,0.034,52,104,1,3
+161,11.002,Committed pounce / Hunter dodge,Free,Idle2_Action,0.041,52,104,1,3
+161,11.035,Committed pounce / Hunter dodge,Free,Idle2_Action,0.048,52,104,1,3
+162,11.068,Committed pounce / Hunter dodge,Free,Idle2_Action,0.055,52,104,1,3
+162,11.102,Committed pounce / Hunter dodge,Free,Idle2_Action,0.062,52,104,1,3
+163,11.135,Committed pounce / Hunter dodge,Free,Idle2_Action,0.069,52,104,1,3
+163,11.168,Committed pounce / Hunter dodge,Free,Idle2_Action,0.076,52,104,1,3
+164,11.202,Committed pounce / Hunter dodge,Free,Idle2_Action,0.083,52,104,1,3
+164,11.235,Committed pounce / Hunter dodge,Free,Idle2_Action,0.090,52,104,1,3
+165,11.268,Committed pounce / Hunter dodge,Free,Idle2_Action,0.096,52,104,1,3
+165,11.302,Committed pounce / Hunter dodge,Free,Idle2_Action,0.103,52,104,1,3
+166,11.335,Committed pounce / Hunter dodge,Free,Idle2_Action,0.110,52,104,1,3
+166,11.368,Committed pounce / Hunter dodge,Free,Idle2_Action,0.117,52,104,1,3
+167,11.402,Committed pounce / Hunter dodge,Free,Idle2_Action,0.124,52,104,1,3
+167,11.435,Committed pounce / Hunter dodge,Free,Idle2_Action,0.131,52,104,1,3
+168,11.468,Committed pounce / Hunter dodge,Free,Idle2_Action,0.138,52,104,1,3
+168,11.502,Committed pounce / Hunter dodge,Free,Idle2_Action,0.145,52,104,1,3
+169,11.535,Committed pounce / Hunter dodge,Free,Idle2_Action,0.152,52,104,1,3
+169,11.568,Committed pounce / Hunter dodge,Free,Idle2_Action,0.158,52,104,1,3
+170,11.602,Committed pounce / Hunter dodge,Free,Idle2_Action,0.165,52,104,1,3
+170,11.635,Committed pounce / Hunter dodge,Free,Idle2_Action,0.172,52,104,1,3
+171,11.668,Committed pounce / Hunter dodge,Free,Idle2_Action,0.179,52,104,1,3
+171,11.702,Committed pounce / Hunter dodge,Free,Idle2_Action,0.186,52,104,1,3
+172,11.735,Committed pounce / Hunter dodge,Free,Idle2_Action,0.193,52,104,1,3
+172,11.768,Committed pounce / Hunter dodge,Free,Idle2_Action,0.200,52,104,1,3
+173,11.802,Closing distance,Free,Idle2_Action,0.207,52,104,1,3
+173,11.835,Closing distance,Free,Idle2_Action,0.213,52,104,1,3
+174,11.868,Closing distance,Free,Idle2_Action,0.220,52,104,1,3
+174,11.902,Closing distance,Free,Idle2_Action,0.227,52,104,1,3
+175,11.935,Closing distance,Free,Idle2_Action,0.234,52,104,1,3
+175,11.968,Closing distance,Free,Idle2_Action,0.241,52,104,1,3
+176,12.002,Closing distance,Free,Idle2_Action,0.248,52,104,1,3
+176,12.035,Closing distance,Free,Idle2_Action,0.255,52,104,1,3
+177,12.068,Closing distance,Free,Idle2_Action,0.262,52,104,1,3
+177,12.102,Closing distance,Free,Idle1_Action,0.007,52,104,1,3
+178,12.135,Closing distance,Free,Idle1_Action,0.014,52,104,1,3
+178,12.168,Closing distance,Free,Idle1_Action,0.021,52,104,1,3
+179,12.202,Closing distance,Free,Idle1_Action,0.028,52,104,1,3
+179,12.235,Closing distance,Free,Idle1_Action,0.034,52,104,1,3
+180,12.268,Closing distance,Free,Idle1_Action,0.041,52,104,1,3
+180,12.302,Closing distance,Free,Idle1_Action,0.048,52,104,1,3
+181,12.335,Closing distance,Free,Idle1_Action,0.055,52,104,1,3
+181,12.368,Closing distance,Free,Idle1_Action,0.062,52,104,1,3
+182,12.402,Closing distance,Free,Idle1_Action,0.069,52,104,1,3
+182,12.435,Closing distance,Free,Idle1_Action,0.076,52,104,1,3
+183,12.468,Closing distance,Free,Idle1_Action,0.083,52,104,1,3
+183,12.502,Closing distance,Free,Idle1_Action,0.090,52,104,1,3
+184,12.535,Closing distance,Free,Idle1_Action,0.096,52,104,1,3
+184,12.568,Closing distance,Free,Idle1_Action,0.103,52,104,1,3
+185,12.602,Closing distance,Free,Idle1_Action,0.110,52,104,1,3
+185,12.635,Closing distance,Free,Idle1_Action,0.117,52,104,1,3
+186,12.668,Closing distance,Free,Idle1_Action,0.124,52,104,1,3
+186,12.702,Closing distance,Free,Idle1_Action,0.131,52,104,1,3
+187,12.735,Closing distance,Free,Idle1_Action,0.138,52,104,1,3
+187,12.768,Closing distance,Free,Idle1_Action,0.145,52,104,1,3
+188,12.802,Closing distance,Free,Idle1_Action,0.152,52,104,1,3
+188,12.835,Closing distance,Free,Idle1_Action,0.158,52,104,1,3
+189,12.868,Closing distance,Free,Idle1_Action,0.165,52,104,1,3
+189,12.902,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.172,52,104,1,3
+190,12.935,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.179,52,104,1,3
+190,12.968,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.186,52,104,1,3
+191,13.002,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.193,52,104,1,3
+191,13.035,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.200,52,104,1,3
+192,13.068,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.207,52,104,1,3
+192,13.102,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.213,52,104,1,3
+193,13.135,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.220,52,104,1,3
+193,13.168,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.227,52,104,1,3
+194,13.202,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.234,52,104,1,3
+194,13.235,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.241,52,104,1,3
+195,13.268,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.248,52,104,1,3
+195,13.302,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.255,52,104,1,3
+196,13.335,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.262,52,104,1,3
+196,13.368,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.269,52,104,1,3
+197,13.402,Hunter combo / Beast hit reactions,Hurt,Recoil,0.000,52,80,2,3
+197,13.435,Hunter combo / Beast hit reactions,Hurt,Recoil,0.054,52,80,2,3
+198,13.468,Hunter combo / Beast hit reactions,Hurt,Recoil,0.108,52,80,2,3
+198,13.502,Hunter combo / Beast hit reactions,Hurt,Recoil,0.161,52,80,2,3
+199,13.535,Hunter combo / Beast hit reactions,Hurt,Recoil,0.215,52,80,2,3
+199,13.568,Hunter combo / Beast hit reactions,Hurt,Recoil,0.269,52,80,2,3
+200,13.602,Hunter combo / Beast hit reactions,Hurt,Recoil,0.323,52,80,2,3
+200,13.635,Hunter combo / Beast hit reactions,Hurt,Recoil,0.376,52,80,2,3
+201,13.668,Hunter combo / Beast hit reactions,Hurt,Recoil,0.430,52,80,2,3
+201,13.702,Hunter combo / Beast hit reactions,Hurt,Recoil,0.484,52,80,2,3
+202,13.735,Hunter combo / Beast hit reactions,Hurt,Recoil,0.538,52,80,2,3
+202,13.768,Hunter combo / Beast hit reactions,Hurt,Recoil,0.591,52,80,2,3
+203,13.802,Hunter combo / Beast hit reactions,Hurt,Recoil,0.645,52,80,2,3
+203,13.835,Hunter combo / Beast hit reactions,Hurt,Recoil,0.699,52,80,2,3
+204,13.868,Hunter combo / Beast hit reactions,Hurt,Recoil,0.753,52,80,2,3
+204,13.902,Hunter combo / Beast hit reactions,Hurt,Recoil,0.806,52,80,2,3
+205,13.935,Hunter combo / Beast hit reactions,Hurt,Recoil,0.860,52,80,2,3
+205,13.968,Hunter combo / Beast hit reactions,Hurt,Recoil,0.914,52,80,2,3
+206,14.002,Hunter combo / Beast hit reactions,Hurt,Recoil,0.968,52,80,2,3
+206,14.035,Hunter combo / Beast hit reactions,Hurt,Recoil,1.000,52,80,2,3
+207,14.068,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.007,52,80,2,3
+207,14.102,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.014,52,80,2,3
+208,14.135,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.021,52,80,2,3
+208,14.168,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.028,52,80,2,3
+209,14.202,Hunter combo / Beast hit reactions,Hurt,Recoil,0.000,52,56,3,3
+209,14.235,Hunter combo / Beast hit reactions,Hurt,Recoil,0.054,52,56,3,3
+210,14.268,Hunter combo / Beast hit reactions,Hurt,Recoil,0.108,52,56,3,3
+210,14.302,Hunter combo / Beast hit reactions,Hurt,Recoil,0.161,52,56,3,3
+211,14.335,Hunter combo / Beast hit reactions,Hurt,Recoil,0.215,52,56,3,3
+211,14.368,Hunter combo / Beast hit reactions,Hurt,Recoil,0.269,52,56,3,3
+212,14.402,Hunter combo / Beast hit reactions,Hurt,Recoil,0.323,52,56,3,3
+212,14.435,Hunter combo / Beast hit reactions,Hurt,Recoil,0.376,52,56,3,3
+213,14.468,Hunter combo / Beast hit reactions,Hurt,Recoil,0.430,52,56,3,3
+213,14.502,Hunter combo / Beast hit reactions,Hurt,Recoil,0.484,52,56,3,3
+214,14.535,Hunter combo / Beast hit reactions,Hurt,Recoil,0.538,52,56,3,3
+214,14.568,Hunter combo / Beast hit reactions,Hurt,Recoil,0.591,52,56,3,3
+215,14.602,Hunter combo / Beast hit reactions,Hurt,Recoil,0.645,52,56,3,3
+215,14.635,Hunter combo / Beast hit reactions,Hurt,Recoil,0.699,52,56,3,3
+216,14.668,Hunter combo / Beast hit reactions,Hurt,Recoil,0.753,52,56,3,3
+216,14.702,Hunter combo / Beast hit reactions,Hurt,Recoil,0.806,52,56,3,3
+217,14.735,Hunter combo / Beast hit reactions,Hurt,Recoil,0.860,52,56,3,3
+217,14.768,Hunter combo / Beast hit reactions,Hurt,Recoil,0.914,52,56,3,3
+218,14.802,Hunter combo / Beast hit reactions,Hurt,Recoil,0.968,52,56,3,3
+218,14.835,Hunter combo / Beast hit reactions,Hurt,Recoil,1.000,52,56,3,3
+219,14.868,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.007,52,56,3,3
+219,14.902,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.014,52,56,3,3
+220,14.935,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.021,52,56,3,3
+220,14.968,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.028,52,56,3,3
+221,15.002,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.034,52,56,3,3
+221,15.035,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.041,52,56,3,3
+222,15.068,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.048,52,56,3,3
+222,15.102,Hunter combo / Beast hit reactions,Hurt,Recoil,0.000,52,32,4,3
+223,15.135,Hunter combo / Beast hit reactions,Hurt,Recoil,0.054,52,32,4,3
+223,15.168,Hunter combo / Beast hit reactions,Hurt,Recoil,0.108,52,32,4,3
+224,15.202,Hunter combo / Beast hit reactions,Hurt,Recoil,0.161,52,32,4,3
+224,15.235,Hunter combo / Beast hit reactions,Hurt,Recoil,0.215,52,32,4,3
+225,15.268,Hunter combo / Beast hit reactions,Hurt,Recoil,0.269,52,32,4,3
+225,15.302,Hunter combo / Beast hit reactions,Hurt,Recoil,0.323,52,32,4,3
+226,15.335,Hunter combo / Beast hit reactions,Hurt,Recoil,0.376,52,32,4,3
+226,15.368,Hunter combo / Beast hit reactions,Hurt,Recoil,0.430,52,32,4,3
+227,15.402,Hunter combo / Beast hit reactions,Hurt,Recoil,0.484,52,32,4,3
+227,15.435,Hunter combo / Beast hit reactions,Hurt,Recoil,0.538,52,32,4,3
+228,15.468,Hunter combo / Beast hit reactions,Hurt,Recoil,0.591,52,32,4,3
+228,15.502,Hunter combo / Beast hit reactions,Hurt,Recoil,0.645,52,32,4,3
+229,15.535,Hunter combo / Beast hit reactions,Hurt,Recoil,0.699,52,32,4,3
+229,15.568,Hunter combo / Beast hit reactions,Hurt,Recoil,0.753,52,32,4,3
+230,15.602,Hunter combo / Beast hit reactions,Hurt,Recoil,0.806,52,32,4,3
+230,15.635,Hunter combo / Beast hit reactions,Hurt,Recoil,0.860,52,32,4,3
+231,15.668,Hunter combo / Beast hit reactions,Hurt,Recoil,0.914,52,32,4,3
+231,15.702,Hunter combo / Beast hit reactions,Hurt,Recoil,0.968,52,32,4,3
+232,15.735,Hunter combo / Beast hit reactions,Hurt,Recoil,1.000,52,32,4,3
+232,15.768,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.007,52,32,4,3
+233,15.802,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.014,52,32,4,3
+233,15.835,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.021,52,32,4,3
+234,15.868,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.028,52,32,4,3
+234,15.902,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.034,52,32,4,3
+235,15.935,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.041,52,32,4,3
+235,15.968,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.048,52,32,4,3
+236,16.002,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.055,52,32,4,3
+236,16.035,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.062,52,32,4,3
+237,16.068,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.069,52,32,4,3
+237,16.102,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.076,52,32,4,3
+238,16.135,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.083,52,32,4,3
+238,16.168,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.090,52,32,4,3
+239,16.202,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.096,52,32,4,3
+239,16.235,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.103,52,32,4,3
+240,16.268,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.110,52,32,4,3
+240,16.302,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.117,52,32,4,3
+241,16.335,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.124,52,32,4,3
+241,16.368,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.131,52,32,4,3
+242,16.402,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.138,52,32,4,3
+242,16.435,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.145,52,32,4,3
+243,16.468,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.152,52,32,4,3
+243,16.502,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.158,52,32,4,3
+244,16.535,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.165,52,32,4,3
+244,16.568,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.172,52,32,4,3
+245,16.602,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.179,52,32,4,3
+245,16.635,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.186,52,32,4,3
+246,16.668,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.193,52,32,4,3
+246,16.702,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.200,52,32,4,3
+247,16.735,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.207,52,32,4,3
+247,16.768,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.213,52,32,4,3
+248,16.802,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.220,52,32,4,3
+248,16.835,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.227,52,32,4,3
+249,16.868,Hunter combo / Beast hit reactions,Free,Idle1_Action,0.234,52,32,4,3
+249,16.902,Hunter finishing strike / Beast death,Free,Idle1_Action,0.241,52,32,4,3
+250,16.935,Hunter finishing strike / Beast death,Free,Idle1_Action,0.248,52,32,4,3
+250,16.968,Hunter finishing strike / Beast death,Free,Idle1_Action,0.255,52,32,4,3
+251,17.002,Hunter finishing strike / Beast death,Free,Idle1_Action,0.262,52,32,4,3
+251,17.035,Hunter finishing strike / Beast death,Free,Idle1_Action,0.269,52,32,4,3
+252,17.068,Hunter finishing strike / Beast death,Free,Idle1_Action,0.275,52,32,4,3
+252,17.102,Hunter finishing strike / Beast death,Free,Idle1_Action,0.282,52,32,4,3
+253,17.135,Hunter finishing strike / Beast death,Free,Idle1_Action,0.289,52,32,4,3
+253,17.168,Hunter finishing strike / Beast death,Free,Idle1_Action,0.296,52,32,4,3
+254,17.202,Hunter finishing strike / Beast death,Free,Idle1_Action,0.303,52,32,4,3
+254,17.235,Hunter finishing strike / Beast death,Free,Idle1_Action,0.310,52,32,4,3
+255,17.268,Hunter finishing strike / Beast death,Free,Idle1_Action,0.317,52,32,4,3
+255,17.302,Hunter finishing strike / Beast death,Free,Idle1_Action,0.324,52,32,4,3
+256,17.335,Hunter finishing strike / Beast death,Free,Idle1_Action,0.331,52,32,4,3
+256,17.368,Hunter finishing strike / Beast death,Free,Idle1_Action,0.337,52,32,4,3
+257,17.402,Hunter finishing strike / Beast death,Free,Idle1_Action,0.344,52,32,4,3
+257,17.435,Hunter finishing strike / Beast death,Free,Idle1_Action,0.351,52,32,4,3
+258,17.468,Hunter finishing strike / Beast death,Free,Idle1_Action,0.358,52,32,4,3
+258,17.502,Hunter finishing strike / Beast death,Free,Idle1_Action,0.365,52,32,4,3
+259,17.535,Hunter finishing strike / Beast death,Free,Idle1_Action,0.372,52,32,4,3
+259,17.568,Hunter finishing strike / Beast death,Free,Idle1_Action,0.379,52,32,4,3
+260,17.602,Hunter finishing strike / Beast death,Free,Idle1_Action,0.386,52,32,4,3
+260,17.635,Hunter finishing strike / Beast death,Free,Idle1_Action,0.393,52,32,4,3
+261,17.668,Hunter finishing strike / Beast death,Free,Idle1_Action,0.399,52,32,4,3
+261,17.702,Hunter finishing strike / Beast death,Dead,Death_Action,0.000,52,0,5,3
+262,17.735,Hunter finishing strike / Beast death,Dead,Death_Action,0.014,52,0,5,3
+262,17.768,Hunter finishing strike / Beast death,Dead,Death_Action,0.028,52,0,5,3
+263,17.802,Hunter finishing strike / Beast death,Dead,Death_Action,0.042,52,0,5,3
+263,17.835,Hunter finishing strike / Beast death,Dead,Death_Action,0.056,52,0,5,3
+264,17.868,Hunter finishing strike / Beast death,Dead,Death_Action,0.069,52,0,5,3
+264,17.902,Hunter finishing strike / Beast death,Dead,Death_Action,0.083,52,0,5,3
+265,17.935,Hunter finishing strike / Beast death,Dead,Death_Action,0.097,52,0,5,3
+265,17.968,Hunter finishing strike / Beast death,Dead,Death_Action,0.111,52,0,5,3
+266,18.002,Hunter finishing strike / Beast death,Dead,Death_Action,0.125,52,0,5,3
+266,18.035,Hunter finishing strike / Beast death,Dead,Death_Action,0.139,52,0,5,3
+267,18.068,Hunter finishing strike / Beast death,Dead,Death_Action,0.153,52,0,5,3
+267,18.102,Hunter finishing strike / Beast death,Dead,Death_Action,0.167,52,0,5,3
+268,18.135,Hunter finishing strike / Beast death,Dead,Death_Action,0.181,52,0,5,3
+268,18.168,Hunter finishing strike / Beast death,Dead,Death_Action,0.194,52,0,5,3
+269,18.202,Hunter finishing strike / Beast death,Dead,Death_Action,0.208,52,0,5,3
+269,18.235,Hunter finishing strike / Beast death,Dead,Death_Action,0.222,52,0,5,3
+270,18.268,Hunter finishing strike / Beast death,Dead,Death_Action,0.236,52,0,5,3
+270,18.302,Hunter finishing strike / Beast death,Dead,Death_Action,0.250,52,0,5,3
+271,18.335,Hunter finishing strike / Beast death,Dead,Death_Action,0.264,52,0,5,3
+271,18.368,Hunter finishing strike / Beast death,Dead,Death_Action,0.278,52,0,5,3
+272,18.402,Hunter finishing strike / Beast death,Dead,Death_Action,0.292,52,0,5,3
+272,18.435,Hunter finishing strike / Beast death,Dead,Death_Action,0.306,52,0,5,3
+273,18.468,Hunter finishing strike / Beast death,Dead,Death_Action,0.319,52,0,5,3
+273,18.502,Hunter finishing strike / Beast death,Dead,Death_Action,0.333,52,0,5,3
+274,18.535,Hunter finishing strike / Beast death,Dead,Death_Action,0.347,52,0,5,3
+274,18.568,Hunter finishing strike / Beast death,Dead,Death_Action,0.361,52,0,5,3
+275,18.602,Hunter finishing strike / Beast death,Dead,Death_Action,0.375,52,0,5,3
+275,18.635,Hunter finishing strike / Beast death,Dead,Death_Action,0.389,52,0,5,3
+276,18.668,Hunter finishing strike / Beast death,Dead,Death_Action,0.403,52,0,5,3
+276,18.702,Hunter finishing strike / Beast death,Dead,Death_Action,0.417,52,0,5,3
+277,18.735,Hunter finishing strike / Beast death,Dead,Death_Action,0.431,52,0,5,3
+277,18.768,Hunter finishing strike / Beast death,Dead,Death_Action,0.444,52,0,5,3
+278,18.802,Hunter finishing strike / Beast death,Dead,Death_Action,0.458,52,0,5,3
+278,18.835,Hunter finishing strike / Beast death,Dead,Death_Action,0.472,52,0,5,3
+279,18.868,Hunter finishing strike / Beast death,Dead,Death_Action,0.486,52,0,5,3
+279,18.902,Hunter finishing strike / Beast death,Dead,Death_Action,0.500,52,0,5,3
+280,18.935,Hunter finishing strike / Beast death,Dead,Death_Action,0.514,52,0,5,3
+280,18.968,Hunter finishing strike / Beast death,Dead,Death_Action,0.528,52,0,5,3
+281,19.002,Hunter finishing strike / Beast death,Dead,Death_Action,0.542,52,0,5,3
+281,19.035,Hunter finishing strike / Beast death,Dead,Death_Action,0.556,52,0,5,3
+282,19.068,Hunter finishing strike / Beast death,Dead,Death_Action,0.569,52,0,5,3
+282,19.102,Hunter finishing strike / Beast death,Dead,Death_Action,0.583,52,0,5,3
+283,19.135,Hunter finishing strike / Beast death,Dead,Death_Action,0.597,52,0,5,3
+283,19.168,Hunter finishing strike / Beast death,Dead,Death_Action,0.611,52,0,5,3
+284,19.202,Hunter finishing strike / Beast death,Dead,Death_Action,0.625,52,0,5,3
+284,19.235,Hunter finishing strike / Beast death,Dead,Death_Action,0.639,52,0,5,3
+285,19.268,Hunter finishing strike / Beast death,Dead,Death_Action,0.653,52,0,5,3
+285,19.302,Hunter finishing strike / Beast death,Dead,Death_Action,0.667,52,0,5,3
+286,19.335,Hunter finishing strike / Beast death,Dead,Death_Action,0.681,52,0,5,3
+286,19.368,Hunter finishing strike / Beast death,Dead,Death_Action,0.694,52,0,5,3
+287,19.402,Hunter finishing strike / Beast death,Dead,Death_Action,0.708,52,0,5,3
+287,19.435,Hunter finishing strike / Beast death,Dead,Death_Action,0.722,52,0,5,3
+288,19.468,Hunter finishing strike / Beast death,Dead,Death_Action,0.736,52,0,5,3
+288,19.502,Hunter finishing strike / Beast death,Dead,Death_Action,0.750,52,0,5,3
+289,19.535,Hunter finishing strike / Beast death,Dead,Death_Action,0.764,52,0,5,3
+289,19.568,Hunter finishing strike / Beast death,Dead,Death_Action,0.778,52,0,5,3
+290,19.602,Hunter finishing strike / Beast death,Dead,Death_Action,0.792,52,0,5,3
+290,19.635,Hunter finishing strike / Beast death,Dead,Death_Action,0.806,52,0,5,3
+291,19.668,Hunter finishing strike / Beast death,Dead,Death_Action,0.819,52,0,5,3
+291,19.702,Hunter finishing strike / Beast death,Dead,Death_Action,0.833,52,0,5,3
+292,19.735,Hunter finishing strike / Beast death,Dead,Death_Action,0.847,52,0,5,3
+292,19.768,Hunter finishing strike / Beast death,Dead,Death_Action,0.861,52,0,5,3
+293,19.802,Hunter finishing strike / Beast death,Dead,Death_Action,0.875,52,0,5,3
+293,19.835,Hunter finishing strike / Beast death,Dead,Death_Action,0.889,52,0,5,3
+294,19.868,Hunter finishing strike / Beast death,Dead,Death_Action,0.903,52,0,5,3
+294,19.902,Hunter finishing strike / Beast death,Dead,Death_Action,0.917,52,0,5,3
+295,19.935,Hunter finishing strike / Beast death,Dead,Death_Action,0.931,52,0,5,3
+295,19.968,Hunter finishing strike / Beast death,Dead,Death_Action,0.944,52,0,5,3
+296,20.002,Hunter finishing strike / Beast death,Dead,Death_Action,0.958,52,0,5,3
+296,20.035,Hunter finishing strike / Beast death,Dead,Death_Action,0.972,52,0,5,3
+297,20.068,Hunter finishing strike / Beast death,Dead,Death_Action,0.986,52,0,5,3
+297,20.102,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+298,20.135,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+298,20.168,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+299,20.202,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+299,20.235,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+300,20.268,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+300,20.302,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+301,20.335,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+301,20.368,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+302,20.402,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+302,20.435,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+303,20.468,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+303,20.502,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+304,20.535,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+304,20.568,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+305,20.602,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+305,20.635,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+306,20.668,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+306,20.702,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+307,20.735,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+307,20.768,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+308,20.802,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+308,20.835,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+309,20.868,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+309,20.902,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+310,20.935,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+310,20.968,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+311,21.002,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+311,21.035,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+312,21.068,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+312,21.102,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+313,21.135,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+313,21.168,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+314,21.202,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+314,21.235,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3
+315,21.268,Hunter finishing strike / Beast death,Dead,Death_Action,1.000,52,0,5,3

@@ -1,0 +1,56 @@
+2026-11-30T23:05:52.9333410+08:00 Unity 2022.3.62f3 macOS Metal Play Mode
+PASS Default saved scene uses new held guard
+PASS Scenario resets to Free
+PASS Raise starts before defense becomes active
+PASS Held input reaches ready pose and active guard
+FAIL Held defense drains 5 stamina/sec without regeneration
+PASS Holding never plays the push without an incoming hit
+PASS Upper-body ready pose stays stable
+PASS Guard supports strafing capped at 1.15m/s even with Shift
+PASS Walking leg layer is active under raised sword
+PASS Leg movement preserves raised sword hand pose
+PASS Releasing movement stops guard drift
+PASS Unlocked guard follows mouse camera yaw
+FAIL Zombie animated contact is blocked without HP damage
+FAIL Blocked Zombie attack is interrupted
+PASS Contact push returns to raised ready pose while held
+PASS Successful block costs an additional 18 stamina
+PASS Impact triggers forward push
+FAIL Push moves sword hand forward by more than .20m
+PASS Push and return land back on exact ready source pose
+PASS Two independent attacks both cost stamina during one push
+PASS Blood Beast real claw contact is blocked
+PASS Beast block also returns to held ready pose
+PASS Pause freezes held guard, stamina and pose
+FAIL Releasing RMB immediately removes defense and lowers sword
+PASS Release returns to stance and removes leg overlay
+FAIL Stamina regeneration resumes after releasing guard
+PASS Scenario resets to Free
+PASS Sustained drain exhausts stamina and lowers sword
+PASS Holding at exhaustion does not repeatedly re-raise during regeneration
+PASS Release and repress rearm guard after exhaustion
+PASS Insufficient impact stamina breaks guard and takes incoming damage
+PASS Scenario resets to Free
+PASS Rear hit bypasses held guard
+PASS Scenario resets to Free
+PASS Unblockable hit bypasses held guard
+PASS Scenario resets to Free
+PASS Holding guard prevents attacking, sheathing and healing
+PASS Roll can cancel held guard
+PASS Roll displacement remains independent and clears guard leg layer
+PASS Scenario resets to Free
+PASS Guard movement respects solid wall collisions
+PASS Scenario resets to Free
+FAIL Hit during raising is not silently invulnerable
+PASS Scenario resets to Free
+PASS Exact impact cost blocks last hit then lowers with zero stamina
+PASS Scenario resets to Free
+PASS Holding guard while sheathed first draws sword
+PASS Releasing during draw cancels pending guard
+PASS Scenario resets to Free
+FAIL Held defense respects existing attack commitment window
+PASS Held input raises guard at legal attack cancel/recovery
+PASS Scenario resets to Free
+PASS Death clears held guard and animation overlay
+PASS Death clears guard movement
+RESULT passed=46 failed=8

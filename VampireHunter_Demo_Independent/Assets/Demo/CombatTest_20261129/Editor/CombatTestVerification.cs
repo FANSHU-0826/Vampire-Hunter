@@ -32,6 +32,7 @@ namespace VampireCombatTest.Editor
             if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
             EditorSceneManager.OpenScene(CombatTestBuilder.ScenePath);
             EditorSceneManager.playModeStartScene=null;
+            Directory.CreateDirectory("Evidence/normal-aim-p18-20261130/regression");
             SessionState.SetBool(Key,true);EditorApplication.EnterPlaymode();
         }
         static void Tick()
@@ -45,16 +46,16 @@ namespace VampireCombatTest.Editor
                     var h=arena.hero;
                     trace.AppendLine(Time.time.ToString("F3")+","+h.motion.Key+","+h.motion.Phase.ToString("F3")+","+h.weapon.BladeBase.ToString("F3")+","+h.weapon.BladeTip.ToString("F3"));
                     int stage=h.motion.Key=="Mixamo Sword Combo"?(h.motion.Phase>.64f?3:h.motion.Phase>.39f?2:h.motion.Phase>.18f?1:0):h.motion.Key=="Sword Attack" && h.motion.Phase>.35f?4:0;
-                    if(stage>captures) { captures=stage;ScreenCapture.CaptureScreenshot("Evidence/combat-test-20261129/sheathed-sword-p11/action-"+stage+".png"); }
+                    if(stage>captures) { captures=stage;ScreenCapture.CaptureScreenshot("Evidence/normal-aim-p18-20261130/regression/action-"+stage+".png"); }
                 }
                 if(arena && arena.hero && arena.hero.motion.Key=="Sword Block")
                 {
                     float phase=arena.hero.motion.SourcePhase;
                     int stage=phase>.95f?4:phase>.7f?3:phase>.45f?2:phase>.2f?1:0;
-                    if(stage>guardCaptures){guardCaptures=stage;ScreenCapture.CaptureScreenshot("Evidence/combat-test-20261129/sheathed-sword-p11/guard-"+stage+".png");}
+                    if(stage>guardCaptures){guardCaptures=stage;ScreenCapture.CaptureScreenshot("Evidence/normal-aim-p18-20261130/regression/guard-"+stage+".png");}
                 }
-                if(EditorApplication.timeSinceStartup<next)return;
-                if(runner.MoveNext())next=EditorApplication.timeSinceStartup+(runner.Current is float seconds?seconds:.05f);
+                if(Time.unscaledTime<next)return;
+                if(runner.MoveNext())next=Time.unscaledTime+(runner.Current is float seconds?seconds:.05f);
                 else Finish();
             }
             catch(Exception e){failed++;report.AppendLine(e.ToString());Finish();}
@@ -70,11 +71,11 @@ namespace VampireCombatTest.Editor
             arena=UnityEngine.Object.FindObjectOfType<CombatArena>();
             Check(arena,"Arena exists");if(!arena)yield break;
             arena.automated=true;
-            var hero=arena.hero;var enemy=arena.enemies[0];
+            var hero=arena.hero;hero.guardStyle=GuardStyle.LegacyTimed;var enemy=arena.enemies[0];
             foreach(var e in arena.enemies)e.hasControl=false;
             foreach(var fighter in arena.enemies.Concat(new[]{hero}))
             {
-                Check(fighter.motion.actor.avatar.isValid && fighter.motion.actor.avatar.isHuman,fighter.label+" valid Humanoid");
+                Check(fighter.beast ? !fighter.motion.actor.isHuman : fighter.motion.actor.avatar && fighter.motion.actor.avatar.isValid && fighter.motion.actor.avatar.isHuman,fighter.label+" valid skeleton (Generic Beast / Humanoid fighter)");
                 Check(fighter.motion.library.All(m=>m.clip),fighter.label+" complete clip references");
             }
             Position(hero,new Vector3(0,0,-7),Quaternion.identity);
@@ -97,15 +98,16 @@ namespace VampireCombatTest.Editor
             {sheathVisible &= hero.weapon.sword.gameObject.activeSelf;yield return .01f;}
             Check(sheathVisible,"Sword remains visible throughout sheathing animation");
             Check(!hero.weapon.equipped && !hero.weapon.sword.gameObject.activeSelf,"Sword hides when sheathing completes");
-            ScreenCapture.CaptureScreenshot("Evidence/combat-test-20261129/sheathed-sword-p11/sheathed-hidden.png");
+            ScreenCapture.CaptureScreenshot("Evidence/normal-aim-p18-20261130/regression/sheathed-hidden.png");
             yield return .25f;
             Check(!hero.weapon.sword.gameObject.activeSelf,"Sword stays hidden during unarmed idle");
             Check(hero.Request(CombatCommand.Equip),"F draws again after hiding");
             while(hero.State==CombatState.Draw)yield return .01f;
             Check(hero.weapon.equipped && hero.weapon.sword.gameObject.activeSelf,"Redraw restores visible sword for combat");
-            ScreenCapture.CaptureScreenshot("Evidence/combat-test-20261129/sheathed-sword-p11/redrawn-visible.png");
+            ScreenCapture.CaptureScreenshot("Evidence/normal-aim-p18-20261130/regression/redrawn-visible.png");
             hero.motion.Play("Sword Stance");
             Check(hero.attacks.Length==3 && hero.attacks.All(a=>a.id=="light0" || a.id=="light1" || a.id=="special"),"Downstroke, backhand and special definitions exist");
+            Check(hero.attacks.Where(a=>a.id=="light0"||a.id=="light1").All(a=>Mathf.Abs(a.speed-1.35f)<.001f),"Both complete normal cuts use 1.35x playback");
             Check(!Enum.GetNames(typeof(CombatCommand)).Contains("Heavy"),"Separate heavy command removed");
             Check(hero.attacks.Single(a=>a.id=="light0").motion=="Sword Attack","Normal reuses existing sword clip");
             Check(hero.attacks.Single(a=>a.id=="light0").from==0 && hero.attacks.Single(a=>a.id=="light0").to==1 && hero.attacks.Single(a=>a.id=="light1").motion=="Sword Attack" && hero.attacks.Single(a=>a.id=="light1").from==1 && hero.attacks.Single(a=>a.id=="light1").to==0,"Full original downstroke plus complete historical P5 clip");
@@ -122,6 +124,7 @@ namespace VampireCombatTest.Editor
             hero.stamina=100;hero.moveInput=Vector3.zero;
             Check(hero.Request(CombatCommand.Roll),"Dodge begins");
             float rollDuration=hero.motion.Duration;
+            report.AppendLine("ROLL sourceSeconds="+hero.motion.Length("Roll")+" speed="+CombatFighter.RollPlaybackSpeed+" durationSeconds="+rollDuration);
             yield return rollDuration*.32f;
             Check(hero.RollingInvulnerable,"Dodge middle has invulnerability");
             float hp=hero.health;
@@ -167,11 +170,11 @@ namespace VampireCombatTest.Editor
             float downDuration=hero.motion.Duration;
             yield return downDuration*.20f;
             Vector3 downHigh=hero.transform.InverseTransformPoint(hero.weapon.hand.position);
-            ScreenCapture.CaptureScreenshot("Evidence/combat-test-20261129/sheathed-sword-p11/down-high.png");
+            ScreenCapture.CaptureScreenshot("Evidence/normal-aim-p18-20261130/regression/down-high.png");
             yield return downDuration*.15f;
             Vector3 downLow=hero.transform.InverseTransformPoint(hero.weapon.hand.position);
             Check(downLow.x<downHigh.x-.4f && downLow.y<downHigh.y-.4f,"Downstroke moves own right-high to left-low ("+downHigh+" -> "+downLow+")");
-            ScreenCapture.CaptureScreenshot("Evidence/combat-test-20261129/sheathed-sword-p11/down-low.png");
+            ScreenCapture.CaptureScreenshot("Evidence/normal-aim-p18-20261130/regression/down-low.png");
             float beforeQueued=hero.stamina;
             Check(!hero.Request(CombatCommand.Light) && hero.ActionsStarted==normalStart+1,"Early second click is buffered, not played during strike");
             Check(hero.stamina==beforeQueued,"Buffered second click costs nothing before execution");
@@ -181,16 +184,16 @@ namespace VampireCombatTest.Editor
             Check(hero.Attack!=null && hero.Attack.id=="light1" && hero.motion.Key=="Sword Attack" && hero.motion.Backward,"Buffered left click starts complete historical P5 motion");
             Check(hero.ActionsStarted==normalStart+2,"Exactly two inputs authorize two strikes");
             Check(Mathf.Abs(hero.stamina-(beforeSecond-22))<1.5f,"Second normal spends its own 22 stamina, allowing frame regeneration");
-            Check(hero.Attack!=null && hero.Attack.from==1 && hero.Attack.to==0 && Mathf.Abs(hero.motion.Duration-hero.motion.Length("Sword Attack"))<.001f,"Second cut exactly preserves full P5 source range and original duration");
+            Check(hero.Attack!=null && hero.Attack.from==1 && hero.Attack.to==0 && Mathf.Abs(hero.motion.Duration-hero.motion.Length("Sword Attack")/hero.Attack.speed)<.001f,"Second cut preserves full P5 range at selected playback speed");
             Check(!transitions.Contains("Sword Stance"),"Two cuts blend without resetting to stance");
             float upDuration=hero.motion.Duration;
             yield return Mathf.Max(.001f,upDuration*(.65f-hero.motion.Phase));
             Vector3 upLow=hero.transform.InverseTransformPoint(hero.weapon.BladeTip);
-            ScreenCapture.CaptureScreenshot("Evidence/combat-test-20261129/sheathed-sword-p11/p5-low.png");
+            ScreenCapture.CaptureScreenshot("Evidence/normal-aim-p18-20261130/regression/p5-low.png");
             yield return upDuration*.14f;
             Vector3 upHigh=hero.transform.InverseTransformPoint(hero.weapon.BladeTip);
             Check(upHigh.x>upLow.x+.5f && upHigh.y>upLow.y+.5f,"Historical P5 blade samples retained ("+upLow+" -> "+upHigh+")");
-            ScreenCapture.CaptureScreenshot("Evidence/combat-test-20261129/sheathed-sword-p11/p5-high.png");
+            ScreenCapture.CaptureScreenshot("Evidence/normal-aim-p18-20261130/regression/p5-high.png");
             yield return upDuration*(1-hero.motion.Phase)+.3f;
             hero.motion.Transition-=record;
             Check(Mathf.Abs(enemy.health-(victimHP-64))<.1f,"Two opposing cuts deal 32+32 without duplicate hits");
@@ -199,7 +202,7 @@ namespace VampireCombatTest.Editor
             Check(hero.stamina>90,"Stamina recovers after pair");
             enemy.health=500;
             Check(hero.Request(CombatCommand.Light) && hero.Attack.id=="light0","After a pause first click resets to downstroke");
-            yield return hero.motion.Length("Sword Attack")+.2f;
+            yield return hero.motion.Length("Sword Attack")/hero.attacks.Single(a=>a.id=="light0").speed+.2f;
             Check(hero.ActionsStarted==normalStart+3,"One click alone never auto-triggers the return cut");
             Check(hero.State==CombatState.Free,"Standalone downstroke completes its normal recovery");
             Check(hero.Request(CombatCommand.Light) && hero.Attack.id=="light1","Ordinary paced click after full downstroke recovery still starts rising cut");
@@ -216,7 +219,7 @@ namespace VampireCombatTest.Editor
             Check(hero.Request(CombatCommand.Guard),"Guard remains available after normal recovery");
             yield return .8f;
             Check(hero.Request(CombatCommand.Light) && hero.Attack.id=="light0","Defensive action resets normal sequence");
-            yield return hero.motion.Length("Sword Attack")+.2f;
+            yield return hero.motion.Length("Sword Attack")/hero.attacks.Single(a=>a.id=="light0").speed+.2f;
             yield return .7f;
             enemy.health=500;hero.stamina=100;
             int tripleStart=hero.ActionsStarted;
@@ -227,7 +230,7 @@ namespace VampireCombatTest.Editor
             Check(!hero.Request(CombatCommand.Light),"Third click buffers during backhand strike");
             yield return hero.motion.Duration+.10f;
             Check(hero.Attack!=null && hero.Attack.id=="light0","Continuous third click cycles back to downstroke");
-            yield return hero.motion.Length("Sword Attack")+.2f;
+            yield return hero.motion.Length("Sword Attack")/hero.attacks.Single(a=>a.id=="light0").speed+.2f;
             Check(hero.ActionsStarted==tripleStart+3 && hero.State==CombatState.Free,"Three clicks yield exactly three cuts and stop");
             enemy.health=500;
             foreach(string id in new[]{"light0","light1","special"})
@@ -291,7 +294,7 @@ namespace VampireCombatTest.Editor
         static void Finish()
         {
             SessionState.EraseBool(Key);runner=null;
-            string directory="Evidence/combat-test-20261129/sheathed-sword-p11";Directory.CreateDirectory(directory);
+            string directory="Evidence/normal-aim-p18-20261130/regression";Directory.CreateDirectory(directory);
             report.Insert(0,"Runtime verification / "+DateTime.Now.ToString("O")+"\nUnity "+Application.unityVersion+"\n");
             report.AppendLine("RESULT passed="+passed+" failed="+failed);
             report.AppendLine("Visual transition approval still requires model playback review.");

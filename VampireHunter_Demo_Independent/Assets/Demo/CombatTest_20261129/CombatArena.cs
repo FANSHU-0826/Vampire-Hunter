@@ -21,6 +21,13 @@ namespace VampireCombatTest
         readonly CombatCameraRig cameraRig=new CombatCameraRig();
         public CombatCameraRig CameraRig => cameraRig;
         public float CameraYaw => cameraRig.Initialized ? cameraRig.Yaw : yaw;
+        public Vector3 ComboAimDirection => Quaternion.Euler(0,yaw,0)*Vector3.forward;
+        public Vector3 BeginComboAim()
+        {
+            yaw=CameraYaw; // Begin at the visible heading; never restore a stale pre-lock yaw.
+            cameraRig.StopOrbit();
+            return ComboAimDirection;
+        }
         float feedbackUntil;
         Vector3 feedbackPosition;
         bool parryFeedback, victory;
@@ -106,12 +113,14 @@ namespace VampireCombatTest
             float wheel=Input.mouseScrollDelta.y;
             if(Mathf.Abs(wheel)>.01f)ScrollTargets(wheel);
             hero.target=locked;
+            if(hero.guardStyle==GuardStyle.Held)
+                hero.SetGuardHeld(Cursor.lockState==CursorLockMode.Locked && !OverPanel() && Input.GetMouseButton(1));
             bool captureClick=Cursor.lockState!=CursorLockMode.Locked && Input.GetMouseButtonDown(0);
             if(captureClick && !OverPanel()) Capture(true);
             if(Cursor.lockState==CursorLockMode.Locked && !captureClick)
             {
                 if(Input.GetMouseButtonDown(0)) hero.Request(CombatCommand.Light);
-                if(Input.GetMouseButtonDown(1)) hero.Request(CombatCommand.Guard);
+                if(hero.guardStyle==GuardStyle.LegacyTimed && Input.GetMouseButtonDown(1)) hero.Request(CombatCommand.Guard);
                 if(Input.GetKeyDown(KeyCode.R)) hero.Request(CombatCommand.Special);
                 if(Input.GetKeyDown(KeyCode.Space)) hero.Request(CombatCommand.Roll);
                 if(Input.GetKeyDown(KeyCode.F)) hero.Request(CombatCommand.Equip);
@@ -122,7 +131,7 @@ namespace VampireCombatTest
         {
             if(Paused || Time.unscaledTime<lookResumeAt)return;
             delta.x=Mathf.Clamp(delta.x,-12,12);delta.y=Mathf.Clamp(delta.y,-12,12);
-            if(!locked && Mathf.Abs(delta.x)>.006f)yaw+=delta.x*1.7f;
+            if((!locked || hero.SteeringAttack) && Mathf.Abs(delta.x)>.006f)yaw+=delta.x*1.7f;
             if(Mathf.Abs(delta.y)>.006f)pitch=Mathf.Clamp(pitch-delta.y*1.2f,12,55);
         }
         public bool ToggleTargetLock()
@@ -166,7 +175,7 @@ namespace VampireCombatTest
         {
             if(!hero || !view || Paused)return;
             Transform subject=inspecting ? new[]{hero}.Concat(enemies).ToArray()[inspectActor].transform : hero.transform;
-            cameraRig.Tick(view,subject,!inspecting && locked && locked.Alive ? locked.transform : null,
+            cameraRig.Tick(view,subject,!inspecting && !hero.SteeringAttack && locked && locked.Alive ? locked.transform : null,
                 yaw,pitch,distance,Time.unscaledDeltaTime);
         }
         public CombatFighter Assist(CombatFighter source)
@@ -225,6 +234,11 @@ namespace VampireCombatTest
             Paused=value;Time.timeScale=value?0:1;
             hero.moveInput=Vector3.zero;Capture(!value);
         }
+        void OnApplicationFocus(bool focused)
+        {
+            if (!focused && !automated && hero)
+            { hero.SetGuardHeld(false); hero.moveInput=Vector3.zero; hero.sprint=false; }
+        }
         public void Restart()
         {
             Time.timeScale=1;
@@ -271,7 +285,7 @@ namespace VampireCombatTest
             if(Time.time<hero.NoticeUntil) GUI.Label(new Rect(34,206,326,24),hero.Notice,text);
             GUI.Box(new Rect(18,height-95,630,78),GUIContent.none);
             GUI.Label(new Rect(32,height-88,610,22),"WASD move  /  Shift sprint  /  LMB attack  /  R combo",text);
-            GUI.Label(new Rect(32,height-64,610,22),"RMB guard  /  Space dodge  /  MMB nearest / unlock  /  Wheel target",text);
+            GUI.Label(new Rect(32,height-64,710,22),"Hold RMB guard + move  /  Space dodge  /  MMB lock  /  Wheel target",text);
             GUI.Label(new Rect(32,height-40,610,22),"F draw / sheathe  /  H heal  /  Tab cursor  /  Esc pause  /  V recenter",small);
             foreach(var enemy in enemies)
             {

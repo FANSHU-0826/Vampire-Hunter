@@ -1,0 +1,25 @@
+{
+  "unity": "2022.3.62f3",
+  "platform": "macOS arm64 Metal",
+  "head": "947d488f6580e4b73ff9f4f3a819ab1674583dd1",
+  "working_tree": "Dirty before/after; unrelated changes retained; no commit/push",
+  "sha256": {
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/CombatFighter.cs": "4d08571ea21016d3bfbafb34d64540d18083b34fce79e8e4938375b384b24dad",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/CombatArena.cs": "07653a41eafcf7990d5ee2579085a697b50abd25c4be17f504aa91e09e98a47c",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/CombatMotion.cs": "316516d776707d042811a795ceb36e45b95303d2fb8361671eaadb1cba989a36",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/CombatTest_20261129.unity": "5218f155fd89ded3d9d3968c3009ecc602beca4b5666882a72a40d9b06ca6ae6",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/ComboAimVerification.cs": "134f53ec0d3c62e676146e45cfa631384f9a9d42f3a54e20c890fac42513e0fa",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/CombatTestVerification.cs": "787d067fc35ce26c04de3fd65b89037802f24231c4b578a73d991db81e8cde0a"
+  },
+  "tests": {
+    "steering": {
+      "passed": 33,
+      "failed": 0
+    },
+    "combat": {
+      "passed": 100,
+      "failed": 0
+    }
+  },
+  "exit_code": "Editor remains open; failed=0 is test outcome"
+}

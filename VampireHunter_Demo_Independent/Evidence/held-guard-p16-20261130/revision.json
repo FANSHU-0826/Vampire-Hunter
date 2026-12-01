@@ -1,0 +1,50 @@
+{
+  "date": "2026-11-30 Asia/Shanghai",
+  "unity": "2022.3.62f3",
+  "platform": "macOS arm64 Metal",
+  "git_head": "947d488f6580e4b73ff9f4f3a819ab1674583dd1",
+  "working_tree": "Dirty before and after; no commit or push",
+  "files": {
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/BloodBeastBrain.cs": "e3879224a2e71e4d1f26ad43bbf71a83f7ce2e194861805c5c2ae856eff7e2dd",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/CombatCameraRig.cs": "5a7d849c5614f1717b481af938178c05c9f016b62a39c941c0974e9c5d1eceac",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/CombatWeapon.cs": "bb42db9d0bd77a15aa260ddf93c62c4768f5e1385c02bc64f6634861d843172a",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/CombatArena.cs": "d6e182e536a5d5b195bf396046ea9c09b67749a22b8b5488ec1efbaa0b3b58c7",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/CombatMotion.cs": "316516d776707d042811a795ceb36e45b95303d2fb8361671eaadb1cba989a36",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/CombatFighter.cs": "d9b4f0c2fb5f23db935c5bfe5425a324c2a5245c450b13de41a448e4952fba7c",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/BloodBeastBuilder.cs": "ba598337cb2019d661e1728f9610408f536769940e5469ae2f75b2dc9d0a41d8",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/CombatViewVerification.cs": "be5a193df25515b85c13c47724e299dad7539613200c8645772f83fefbaf8d35",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/BloodBeastVerification.cs": "43ac12cd6c6f65634ca7da860e5bda23e6748675b88eba6a571d2b6a666d94e2",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/CombatPairRecording.cs": "69041163fbaa7db945c070c9b4cf99ca7fd4743299107922619479170ed8907d",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/CombatP5Recording.cs": "6bedf7d0743fab041e33858fe055154c2e9d507453f9b8c716162ca9b9d741f1",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/CombatTestVerification.cs": "ada55649846c17f1e0703e7571caebe9dcf5a77a11a092390046088d31157e35",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/CombatPoseAudit.cs": "d7a41948e639d136725ed9c650407ae7ca7e8fa79b9b453bc24cd31e0825e480",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/BloodBeastCommands.cs": "da59f69196317769431473a78b50dc1986d89e483d1838dd8e0070a50b5a57fe",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/CombatTestBuilder.cs": "b6d3d03d5569fbda1585bfa11d9e9ebdfd6b722df384e493eba52de948afc2ef",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/AttackMoveVerification.cs": "b7e2b7dc223ea6ae73ebcdff3bb525bc731c6fac7afdc298736c27a317bf75b1",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/ComboAimVerification.cs": "9963ed720a208c6af92a96ca36fd3922e74ac9038c976087f01be9bcbdc91b5d",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/HeldGuardVerification.cs": "d6a3dd0de3a762b4d61577497b3fa4355508f74629796eea0dad9b795b250431",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/CombatFacingAudit.cs": "c0dac9705da879d195e7aa29a23f14c6d786ffa75b1b0e5075d536f16b6ba753",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/CombatTestCommands.cs": "34e0d8b185e87654905a5768e0c01d50196c7460c2c00773044322817d108b44",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/Editor/CombatBackhandAudit.cs": "272c5c38d108887d61fb8843222068a92464ea095a27c4f41383d1ae09d56176",
+    "VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/CombatTest_20261129.unity": "5218f155fd89ded3d9d3968c3009ecc602beca4b5666882a72a40d9b06ca6ae6"
+  },
+  "protected": {
+    "CombatTest_20261129.unity": {
+      "before": "5218f155fd89ded3d9d3968c3009ecc602beca4b5666882a72a40d9b06ca6ae6",
+      "after": "5218f155fd89ded3d9d3968c3009ecc602beca4b5666882a72a40d9b06ca6ae6",
+      "unchanged": true
+    },
+    "CombatWeapon.cs": {
+      "before": "bb42db9d0bd77a15aa260ddf93c62c4768f5e1385c02bc64f6634861d843172a",
+      "after": "bb42db9d0bd77a15aa260ddf93c62c4768f5e1385c02bc64f6634861d843172a",
+      "unchanged": true
+    },
+    "Editor/CombatTestBuilder.cs": {
+      "before": "b6d3d03d5569fbda1585bfa11d9e9ebdfd6b722df384e493eba52de948afc2ef",
+      "after": "b6d3d03d5569fbda1585bfa11d9e9ebdfd6b722df384e493eba52de948afc2ef",
+      "unchanged": true
+    }
+  },
+  "source_snapshot": "Backups/HeldGuard_P16_20261130/CombatTest_20261129",
+  "process_exit": "Editor remains open; result failed=0 is test outcome, not process exit code"
+}

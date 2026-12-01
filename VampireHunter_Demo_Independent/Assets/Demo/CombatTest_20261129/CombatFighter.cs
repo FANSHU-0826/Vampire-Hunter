@@ -8,6 +8,7 @@ namespace VampireCombatTest
     {
         [Range(0,1)] public float from = .25f, to = .55f;
         public HumanBodyBones limb = HumanBodyBones.RightHand;
+        public Transform contact; // Generic skeleton contact, otherwise Humanoid limb.
     }
     [Serializable] public sealed class AttackDefinition
     {
@@ -21,6 +22,8 @@ namespace VampireCombatTest
     }
     public enum CombatState { Free, Draw, Sheathe, Attack, Recovery, Guard, Roll, Hurt, Dead, Intro }
     public enum CombatCommand { None=0, Light=1, Special=3, Guard=4, Roll=5, Equip=6 }
+    public enum GuardStyle { Held, LegacyTimed }
+    public enum GuardStage { None, Raise, Hold, Push, Return, Lower }
 
     public sealed class CombatFighter : MonoBehaviour
     {
@@ -50,9 +53,27 @@ namespace VampireCombatTest
         public bool Alive => State != CombatState.Dead && health > 0;
         public bool RollingInvulnerable => State == CombatState.Roll && motion.Phase >= .15f && motion.Phase <= .62f;
         public const float GuardDuration = .60f;
-        public bool GuardActive => State == CombatState.Guard && guardCharge && clock >= .10f && clock <= .40f;
+        public const float RollPlaybackSpeed = 1.25f;
+        public GuardStyle guardStyle = GuardStyle.Held;
+        public GuardStage GuardPhase { get; private set; }
+        public bool GuardHeld { get; private set; }
+        public bool GuardExhausted { get; private set; }
+        public const float GuardDrain = 5f, GuardImpactCost = 18f, GuardMoveSpeed = 1.15f;
+        public const float GuardReadySource = .36f, GuardPushSource = .62f;
+        public bool GuardActive => State == CombatState.Guard && (guardStyle == GuardStyle.LegacyTimed
+            ? guardCharge && clock >= .10f && clock <= .40f
+            : GuardHeld && stamina > 0 && (GuardPhase == GuardStage.Hold || GuardPhase == GuardStage.Push || GuardPhase == GuardStage.Return));
+        Vector3 guardMoveVelocity;
+        public float GuardMovementSpeed => guardMoveVelocity.magnitude;
         public float SpecialRemaining => Mathf.Max(0, specialUntil - Time.time);
         public float AttackPhase => motion.Phase;
+        public bool SteeringAttack => player && State == CombatState.Attack && Attack != null && (IsNormal(Attack) || Attack.id == "special");
+        public bool SteeringCombo => SteeringAttack && Attack.id == "special";
+        public const float AttackTurnSpeed = 480f;
+        public const float ComboTurnSpeed = AttackTurnSpeed;
+        public const float AttackMoveSpeed = .92f; // 40% of walking, shared cap for walk/run attacks.
+        Vector3 attackMoveVelocity;
+        public float AttackMovementSpeed => attackMoveVelocity.magnitude;
         CombatCommand queued;
         float queuedUntil, clock, lastSpend = -100, guardUntil, dodgeUntil, specialUntil;
         float velocity, hurtLockUntil, nextDecision, previousPhase, retreatUntil;
@@ -68,6 +89,13 @@ namespace VampireCombatTest
         readonly HashSet<CombatFighter> struck = new HashSet<CombatFighter>();
         readonly Dictionary<string,float> enemyCooldowns = new Dictionary<string,float>();
         public bool hasControl = true;
+        public BloodBeastBrain beast;
+
+        public void Gesture(string key, float blend=.22f, float from=0, float to=1, float rate=1)
+        {
+            if(!Alive)return; Interrupt(); queued=CombatCommand.None; State=CombatState.Intro; clock=0; moveInput=Vector3.zero;
+            motion.Play(key,blend,from,to,rate,false);
+        }
 
         void Start()
         {
@@ -86,6 +114,9 @@ namespace VampireCombatTest
         public bool Request(CombatCommand command)
         {
             if (!Alive || !hasControl || State == CombatState.Intro) return false;
+            if (guardStyle == GuardStyle.Held && GuardHeld &&
+                (command == CombatCommand.Light || command == CombatCommand.Special || command == CombatCommand.Equip)) return false;
+            if (command == CombatCommand.Guard && guardStyle == GuardStyle.Held && (!GuardHeld || GuardExhausted)) return false;
             if (ReadyFor(command))
             {
                 queued = CombatCommand.None;
@@ -102,6 +133,7 @@ namespace VampireCombatTest
         static bool IsNormal(AttackDefinition definition) => definition!=null && (definition.id=="light0" || definition.id=="light1");
         bool ReadyFor(CombatCommand command)
         {
+            if (State == CombatState.Guard && guardStyle == GuardStyle.Held) return command == CombatCommand.Roll;
             if(State==CombatState.Free)return true;
             if(State==CombatState.Recovery)return command!=CombatCommand.Light || Time.time<=normalUntil;
             if(command==CombatCommand.Light && IsNormal(Attack))return motion.Finished;
@@ -144,6 +176,7 @@ namespace VampireCombatTest
             }
             if (command == CombatCommand.Guard)
             {
+                if (guardStyle == GuardStyle.Held) return BeginHeldGuard();
                 if (Time.time < guardUntil || !Spend(8)) return false;
                 Interrupt(); State = CombatState.Guard; clock = 0; guardCharge = true;
                 guardUntil = Time.time + .78f; FaceTarget();
@@ -156,7 +189,7 @@ namespace VampireCombatTest
                 Interrupt(); State = CombatState.Roll; clock = 0; dodgeUntil = Time.time + .85f;
                 // The existing roll is a forward roll. Face its actual travel direction.
                 desiredFacing = rollDirection;
-                motion.Play("Roll", .09f); ActionsStarted++; return true;
+                motion.Play("Roll", .09f, 0, 1, RollPlaybackSpeed); ActionsStarted++; return true;
             }
             if (command != CombatCommand.Light && command != CombatCommand.Special) return false;
             if(command==CombatCommand.Light && Time.time>normalUntil)normalNext=0;
@@ -174,14 +207,18 @@ namespace VampireCombatTest
         public void BeginAttack(AttackDefinition definition)
         {
             bool normal=player && IsNormal(definition);
-            Interrupt(normal); Attack = definition; State = CombatState.Attack; clock = 0;
-            // The R combo commits to the direction visible at input time.
-            // Keep its animated body twists, without implicitly turning the controller toward a nearby target.
-            if(player && definition.id=="special")desiredFacing=transform.forward;
+            bool continuingAim=SteeringAttack;
+            Vector3 carriedMove = State==CombatState.Attack ? attackMoveVelocity : travelDirection*velocity;
+            Interrupt(normal);
+            if(player)attackMoveVelocity=carriedMove; Attack = definition; State = CombatState.Attack; clock = 0;
+            // Both normal cuts and R follow the mouse. A queued cut retains the current aim.
+            if(player && (normal || definition.id=="special"))
+                desiredFacing=continuingAim ? arena.ComboAimDirection : arena.BeginComboAim();
             else FaceTarget();
             motion.Play(definition.motion, .08f, definition.from, definition.to, definition.speed);
             if(normal){normalNext=definition.id=="light0"?1:0;normalUntil=Time.time+motion.Duration+.65f;}
             previousPhase = 0; ActionsStarted++;
+            if(beast)beast.AttackBegan(definition);
         }
 
         void FaceTarget()
@@ -195,13 +232,80 @@ namespace VampireCombatTest
         void Interrupt(bool preserveNormal=false)
         {
             if(!preserveNormal){normalNext=0;normalUntil=0;}
-            velocity = 0; attackEpoch++; Attack = null; hasTrace = false; windowIndex = -1;
+            velocity = 0; attackMoveVelocity=Vector3.zero; attackEpoch++; Attack = null; hasTrace = false; windowIndex = -1;
             struck.Clear(); guardCharge = false;
+            GuardPhase = GuardStage.None; guardMoveVelocity = Vector3.zero;
+            if (motion) motion.ClearGuardLocomotion();
+        }
+
+        public void SetGuardHeld(bool held)
+        {
+            GuardHeld = held;
+            if (!held)
+            {
+                GuardExhausted = false;
+                if (queued == CombatCommand.Guard) queued = CombatCommand.None;
+            }
+        }
+
+        bool BeginHeldGuard()
+        {
+            if (!GuardHeld || GuardExhausted || stamina <= 0) return false;
+            var carried = State == CombatState.Attack ? attackMoveVelocity : travelDirection * velocity;
+            Interrupt(); queued = CombatCommand.None; State = CombatState.Guard; clock = 0;
+            guardMoveVelocity = Vector3.ClampMagnitude(carried, GuardMoveSpeed);
+            GuardPhase = GuardStage.Raise; lastSpend = Time.time; ActionsStarted++;
+            PlayGuardRange(0, GuardReadySource, .18f, .07f);
+            return true;
+        }
+
+        void PlayGuardRange(float from, float to, float duration, float blend = .045f)
+        { motion.Play("Sword Block", blend, from, to, motion.Length("Sword Block") * Mathf.Abs(to-from) / duration, false); }
+
+        void HoldGuard()
+        { GuardPhase = GuardStage.Hold; motion.Hold("Sword Block", GuardReadySource, .045f); }
+
+        void LowerGuard(bool exhausted = false)
+        {
+            if (GuardPhase == GuardStage.Lower) return;
+            if (exhausted) { GuardExhausted = true; Tell("Guard exhausted"); }
+            float from = motion.SourcePhase;
+            GuardPhase = GuardStage.Lower;
+            if (from < .008f) FinishHeldGuard();
+            else PlayGuardRange(from, 0, .20f, .06f);
+        }
+
+        void FinishHeldGuard()
+        {
+            var carried = guardMoveVelocity; SetFree(); velocity = carried.magnitude;
+            if (velocity > .01f) travelDirection = carried.normalized;
+        }
+
+        void TickHeldGuard()
+        {
+            lastSpend = Time.time;
+            if (GuardPhase != GuardStage.Lower)
+            {
+                stamina = Mathf.Max(0, stamina - GuardDrain * Time.deltaTime);
+                if (!GuardHeld || stamina <= 0) LowerGuard(stamina <= 0);
+            }
+            if (State != CombatState.Guard) return;
+            var goal = Vector3.ClampMagnitude(moveInput, 1) * GuardMoveSpeed;
+            guardMoveVelocity = Vector3.MoveTowards(guardMoveVelocity, goal, 12 * Time.deltaTime);
+            Move(guardMoveVelocity);
+            var direction = target && target.Alive ? target.transform.position-transform.position : arena.ComboAimDirection;
+            Turn(direction, 480);
+            motion.GuardLocomotion(guardMoveVelocity.magnitude, Vector3.Dot(guardMoveVelocity, transform.forward), Time.deltaTime);
+            if (!motion.Finished) return;
+            if (GuardPhase == GuardStage.Raise || GuardPhase == GuardStage.Return) HoldGuard();
+            else if (GuardPhase == GuardStage.Push)
+            { GuardPhase = GuardStage.Return; PlayGuardRange(GuardPushSource, GuardReadySource, .17f); }
+            else if (GuardPhase == GuardStage.Lower) FinishHeldGuard();
         }
         void SetFree(bool preserveNormal=false)
         {
             Interrupt(preserveNormal); State = CombatState.Free; clock = 0;
-            string key = player ? weapon.equipped ? "Sword Stance" : "Idle" : idle;
+            string key = player ? weapon.equipped ? "Sword Stance" : "Idle" : beast ? beast.Locomotion(0) : idle;
             if (motion.Key != key) motion.Play(key, .15f);
         }
 
@@ -210,9 +314,12 @@ namespace VampireCombatTest
             if (!arena || arena.Paused || !hasControl || Time.deltaTime <= 0) return;
             clock += Time.deltaTime;
             if (!Alive) return;
-            if (player && Time.time - lastSpend >= .7f)
+            if (player && !(State == CombatState.Guard && guardStyle == GuardStyle.Held) && Time.time - lastSpend >= .7f)
                 stamina = Mathf.Min(100, stamina + 25 * Time.deltaTime);
-            if (!player) Think();
+            if (!player) { if(beast)beast.Think(); else Think(); }
+            if(beast)beast.TickMotion(Time.deltaTime);
+            if (player && guardStyle == GuardStyle.Held && GuardHeld && !GuardExhausted && stamina > 0 &&
+                State != CombatState.Guard && ReadyFor(CombatCommand.Guard)) Request(CombatCommand.Guard);
             if (queued != CombatCommand.None && Time.time > queuedUntil) queued = CombatCommand.None;
             if (queued != CombatCommand.None && ReadyFor(queued))
             {
@@ -226,8 +333,12 @@ namespace VampireCombatTest
             }
             else if (State == CombatState.Guard)
             {
-                Turn(desiredFacing, 700);
-                if (clock >= GuardDuration && motion.Finished) SetFree();
+                if (guardStyle == GuardStyle.Held) TickHeldGuard();
+                else
+                {
+                    Turn(desiredFacing, 700);
+                    if (clock >= GuardDuration && motion.Finished) SetFree();
+                }
             }
             else if (State == CombatState.Roll)
             {
@@ -238,7 +349,16 @@ namespace VampireCombatTest
             }
             else if (State == CombatState.Attack)
             {
-                if (motion.Phase < .18f) Turn(desiredFacing, 420);
+                if(player)
+                {
+                    Vector3 goal=Vector3.ClampMagnitude(moveInput,1)*AttackMoveSpeed;
+                    float acceleration=attackMoveVelocity.magnitude>goal.magnitude?24f:12f;
+                    attackMoveVelocity=Vector3.MoveTowards(attackMoveVelocity,goal,acceleration*Time.deltaTime);
+                    Move(attackMoveVelocity);
+                }
+                if (SteeringAttack)
+                { desiredFacing=arena.ComboAimDirection; Turn(desiredFacing, AttackTurnSpeed); }
+                else if (motion.Phase < .18f) Turn(desiredFacing, 420);
                 if (motion.Finished) FinishAttack();
             }
             else if (State == CombatState.Hurt || State == CombatState.Intro)
@@ -251,7 +371,7 @@ namespace VampireCombatTest
             }
             else if (State == CombatState.Free)
             {
-                float goal = moveInput.magnitude * (player ? sprint && stamina > 1 ? 4.5f : 2.3f : kind == 1 ? 3.4f : kind == 2 ? 1.15f : 1.65f);
+                float goal = moveInput.magnitude * (player ? sprint && stamina > 1 ? 4.5f : 2.3f : beast ? beast.MoveSpeed : kind == 1 ? 3.4f : kind == 2 ? 1.15f : 1.65f);
                 velocity = Mathf.MoveTowards(velocity, goal, Time.deltaTime * 10);
                 if(moveInput.sqrMagnitude > .01f) travelDirection=moveInput.normalized;
                 if (velocity > .05f && travelDirection.sqrMagnitude > .01f)
@@ -260,7 +380,8 @@ namespace VampireCombatTest
                     Turn(travelDirection, 620); Move(travelDirection * velocity);
                 }
                 string next = velocity > 2.7f ? player ? "Run" : run : velocity > .15f ? player ? "Walk" : walk : player ? weapon.equipped ? "Sword Stance" : "Idle" : idle;
-                if (motion.Key != next) motion.Play(next, .16f);
+                if(beast)next=beast.Locomotion(velocity);
+                if (motion.Key != next) motion.Play(next, beast ? .22f : .16f);
                 if (player && !weapon.equipped && arena.HasThreat(5)) Request(CombatCommand.Equip);
             }
             // Gravity is owned by the same controller as combat movement.
@@ -270,8 +391,11 @@ namespace VampireCombatTest
         void FinishAttack()
         {
             // Both normal clips are complete; the next clip begins at the exact ending source pose.
+            if(beast)beast.AttackFinished(Attack);
             bool rememberSecond=player && Attack.id=="light0";
+            Vector3 carriedMove=attackMoveVelocity;
             SetFree(rememberSecond);
+            if(player){velocity=carriedMove.magnitude;if(velocity>.01f)travelDirection=carriedMove.normalized;}
         }
 
         void Turn(Vector3 direction, float speed)
@@ -340,7 +464,8 @@ namespace VampireCombatTest
                 if (player) { start = weapon.BladeBase; end = weapon.BladeTip; }
                 else
                 {
-                    var limb = motion.actor.GetBoneTransform(window.limb);
+                    var limb = window.contact ? window.contact : motion.actor.GetBoneTransform(window.limb);
+                    if(!limb)continue;
                     start = limb.position; end = limb.position + transform.forward * .16f;
                 }
                 Physics.SyncTransforms();
@@ -361,7 +486,7 @@ namespace VampireCombatTest
         public void EvaluateVisual(float dt)
         {
             motion.Tick(dt);
-            if (State == CombatState.Dead)
+            if (State == CombatState.Dead && motion.actor.isHuman)
             {
                 // In-place Humanoid death clips discard their downward root travel.
                 // Keep the lowest body joint on the sampled floor as the body falls.
@@ -403,8 +528,24 @@ namespace VampireCombatTest
             bool front = direction.sqrMagnitude > .001f && Vector3.Dot(transform.forward,direction.normalized) >= .34f;
             if (!unblockable && front && GuardActive)
             {
-                guardCharge = false; Blocks++; Tell("PARRY");
-                attacker.Stagger(true); arena.Feedback(transform.position + Vector3.up, true); return false;
+                if (guardStyle == GuardStyle.LegacyTimed)
+                {
+                    guardCharge = false; Blocks++; Tell("PARRY");
+                    attacker.Stagger(true); arena.Feedback(transform.position + Vector3.up, true); return false;
+                }
+                if (stamina + .001f >= GuardImpactCost)
+                {
+                    stamina = Mathf.Max(0, stamina-GuardImpactCost); lastSpend = Time.time; Blocks++; Tell("BLOCK");
+                    if (GuardPhase != GuardStage.Push && motion.SourcePhase < GuardPushSource - .01f)
+                    {
+                        float source = motion.SourcePhase; GuardPhase = GuardStage.Push;
+                        PlayGuardRange(source, GuardPushSource, .18f, .035f);
+                    }
+                    attacker.Stagger(true); arena.Feedback(transform.position + Vector3.up, true);
+                    if (stamina <= 0) LowerGuard(true);
+                    return false;
+                }
+                stamina = 0; lastSpend = Time.time; LowerGuard(true);
             }
             health = Mathf.Max(0, health - damage); LastDamageAt = Time.time;
             arena.Feedback(transform.position + Vector3.up, false);
@@ -431,7 +572,7 @@ namespace VampireCombatTest
             nextDecision = Time.time + (parry ? 1.1f : .6f);
             retreatUntil = nextDecision;
             string key = parry && kind != 2 ? stagger : hit;
-            motion.Play(key,.07f,0,1,parry && kind == 2 ? 1.3f : 1);
+            motion.Play(key,beast ? .12f : .07f,0,1,parry && kind == 2 ? 1.3f : 1);
         }
 
         public bool TryHeal()

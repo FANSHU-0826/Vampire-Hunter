@@ -163,9 +163,9 @@ namespace VampireCombatTest.Editor
         {
             const float contactA=.18586956f, contactB=.35086957f;
             return new[]{
-                new AttackDefinition{id="light0",motion="Sword Attack",from=0,to=1,cost=22,damage=32,heavy=true,recovery=.92f,
+                new AttackDefinition{id="light0",motion="Sword Attack",from=0,to=1,speed=1.35f,cost=22,damage=32,heavy=true,recovery=.92f,
                     windows=new[]{new StrikeWindow{from=contactA,to=contactB}}},
-                new AttackDefinition{id="light1",motion="Sword Attack",from=1,to=0,cost=22,damage=32,heavy=true,recovery=.92f,
+                new AttackDefinition{id="light1",motion="Sword Attack",from=1,to=0,speed=1.35f,cost=22,damage=32,heavy=true,recovery=.92f,
                     windows=new[]{new StrikeWindow{from=1-contactB,to=1-contactA}}}
             };
         }

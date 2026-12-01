@@ -20,16 +20,22 @@ namespace VampireCombatTest
         const int Slots = 8;
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
+        AnimationLayerMixerPlayable layers;
+        AnimationClipPlayable guardWalk;
+        AvatarMask guardLegs;
+        float guardWalkWeight, guardWalkRate = 1;
         readonly AnimationClipPlayable[] nodes = new AnimationClipPlayable[Slots];
         readonly float[] weights = new float[Slots], origins = new float[Slots];
         readonly float[] starts = new float[Slots], ends = new float[Slots], rates = new float[Slots];
         readonly bool[] looping = new bool[Slots];
+        readonly bool[] holding = new bool[Slots];
         int active = -1;
         float blendTime, blendDuration;
         public string Key { get; private set; }
         public float Phase { get; private set; }
         public float Duration { get; private set; }
-        public bool Finished => active >= 0 && !looping[active] && Phase >= .999f;
+        public bool Finished => active >= 0 && !holding[active] && !looping[active] && Phase >= .999f;
+        public float GuardWalkWeight => guardWalkWeight;
         public bool Ready => graph.IsValid();
         public bool Backward => active >= 0 && ends[active] < starts[active];
         public event Action<string, string> Transition;
@@ -40,19 +46,22 @@ namespace VampireCombatTest
         public void Initialize()
         {
             if (graph.IsValid()) return;
-            if (!actor || !actor.avatar || !actor.avatar.isValid || !actor.avatar.isHuman)
-                throw new InvalidOperationException("Combat requires a valid Humanoid Avatar: " + name);
+            if (!actor) throw new InvalidOperationException("Combat requires an Animator: " + name);
+            if (Array.Exists(library, e => e.clip && e.clip.humanMotion) && (!actor.avatar || !actor.avatar.isValid || !actor.avatar.isHuman))
+                throw new InvalidOperationException("Human motion requires a valid Humanoid Avatar: " + name);
             actor.applyRootMotion = false;
             actor.runtimeAnimatorController = null;
             actor.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             graph = PlayableGraph.Create(name + " combat motion");
             graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
             mixer = AnimationMixerPlayable.Create(graph, Slots);
-            AnimationPlayableOutput.Create(graph, "Body", actor).SetSourcePlayable(mixer);
+            layers = AnimationLayerMixerPlayable.Create(graph, 2);
+            graph.Connect(mixer, 0, layers, 0); layers.SetInputWeight(0, 1);
+            AnimationPlayableOutput.Create(graph, "Body", actor).SetSourcePlayable(layers);
             graph.Play();
         }
 
-        public void Play(string key, float blend = .12f, float from = 0, float to = 1, float rate = 1)
+        public void Play(string key, float blend = .12f, float from = 0, float to = 1, float rate = 1, bool? loopOverride = null)
         {
             Initialize();
             var entry = Find(key);
@@ -64,13 +73,14 @@ namespace VampireCombatTest
             for (int i = 0; i < Slots; i++) origins[i] = weights[i];
             if (nodes[slot].IsValid()) { mixer.DisconnectInput(slot); graph.DestroyPlayable(nodes[slot]); }
             nodes[slot] = AnimationClipPlayable.Create(graph, entry.clip);
-            nodes[slot].SetApplyFootIK(true);
+            nodes[slot].SetApplyFootIK(actor.isHuman);
             nodes[slot].SetSpeed(0);
             starts[slot] = Mathf.Clamp01(from) * entry.clip.length;
             ends[slot] = Mathf.Clamp01(to) * entry.clip.length;
             if(Mathf.Abs(ends[slot]-starts[slot])<.01f) throw new ArgumentException("Motion range must contain at least .01 seconds");
             rates[slot] = Mathf.Max(.1f, rate);
-            looping[slot] = entry.loop;
+            looping[slot] = loopOverride ?? entry.loop;
+            holding[slot] = false;
             nodes[slot].SetTime(starts[slot]);
             graph.Connect(nodes[slot], 0, mixer, slot);
             blendTime = 0;
@@ -82,6 +92,35 @@ namespace VampireCombatTest
             ApplyWeights(blendDuration == 0 ? 1 : 0);
             Transition?.Invoke(previous, key);
         }
+
+        public void Hold(string key, float source, float blend = .06f)
+        {
+            Play(key, blend, source, source + .02f / Length(key), 1, false);
+            holding[active] = true; Duration = float.PositiveInfinity;
+        }
+
+        // Legs walk underneath the held sword pose; arms and sword retain the guard clip.
+        public void GuardLocomotion(float speed, float forward, float dt)
+        {
+            guardWalkWeight = Mathf.MoveTowards(guardWalkWeight, Mathf.Clamp01(speed / .35f), dt * 8);
+            if (guardWalkWeight > 0 && !guardWalk.IsValid() && actor.isHuman && Find("Walk")?.clip)
+            {
+                guardWalk = AnimationClipPlayable.Create(graph, Find("Walk").clip);
+                guardWalk.SetSpeed(0); guardWalk.SetApplyFootIK(true);
+                graph.Connect(guardWalk, 0, layers, 1);
+                guardLegs = new AvatarMask();
+                for (int i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++)
+                    guardLegs.SetHumanoidBodyPartActive((AvatarMaskBodyPart)i, false);
+                guardLegs.SetHumanoidBodyPartActive(AvatarMaskBodyPart.LeftLeg, true);
+                guardLegs.SetHumanoidBodyPartActive(AvatarMaskBodyPart.RightLeg, true);
+                layers.SetLayerMaskFromAvatarMask(1, guardLegs);
+            }
+            guardWalkRate = Mathf.Max(.35f, speed / 2.3f) * (forward < -.1f ? -1 : 1);
+            layers.SetInputWeight(1, guardWalk.IsValid() ? guardWalkWeight : 0);
+        }
+
+        public void ClearGuardLocomotion()
+        { guardWalkWeight = 0; if (graph.IsValid()) layers.SetInputWeight(1, 0); }
 
         void ApplyWeights(float t)
         {
@@ -108,6 +147,7 @@ namespace VampireCombatTest
                 {
                     mixer.DisconnectInput(i); graph.DestroyPlayable(nodes[i]); weights[i] = 0; continue;
                 }
+                if (holding[i]) continue;
                 double next = nodes[i].GetTime() + dt * rates[i] * Mathf.Sign(ends[i]-starts[i]);
                 float span = ends[i] - starts[i];
                 if (looping[i]) next = starts[i] + Mathf.Repeat(((float)next-starts[i])/span,1)*span;
@@ -117,10 +157,12 @@ namespace VampireCombatTest
             }
             float elapsed = (float)nodes[active].GetTime() - starts[active];
             Phase = Mathf.Clamp01(elapsed / (ends[active] - starts[active]));
+            if (guardWalk.IsValid() && guardWalkWeight > 0)
+                guardWalk.SetTime(Mathf.Repeat((float)guardWalk.GetTime() + dt * guardWalkRate, Find("Walk").clip.length));
             graph.Evaluate(dt);
         }
 
         public float SourcePhase => active < 0 ? 0 : (float)nodes[active].GetTime() / Find(Key).clip.length;
-        void OnDestroy() { if (graph.IsValid()) graph.Destroy(); }
+        void OnDestroy() { if (graph.IsValid()) graph.Destroy(); if (guardLegs) Destroy(guardLegs); }
     }
 }

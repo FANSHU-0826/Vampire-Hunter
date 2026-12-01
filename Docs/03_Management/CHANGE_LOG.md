@@ -303,3 +303,23 @@
 2026-11-30 · DOCS/CHARACTER-COMBAT-HANDOFF：按用户要求汇总新人物、剑／握剑网格与动作库、独立战斗场景及P2–P11最终行为，记录97项战斗与既有43项镜头／32项朝向证据、未测边界、资源依赖和Git LFS核对。新增[改动总表](../../开发记录/2026-11-30_新人物与战斗系统改动.md)、[本地提交提示词](../../开发记录/2026-11-30_AI_Git提交提示词.md)与[单独推送提示词](../../开发记录/2026-11-30_AI_GitHub推送提示词.md)，更新开发记录当前入口。本轮只整理文档，未执行commit／push或新Unity验证。正式状态沿用。
 
 2026-11-30 · DOCS/README-P11：按用户要求将GitHub主页“跨章节共享人物运动”替换为新人物与战斗动作模组P11，链接操作、改动总表与验证报告，说明独立战斗接入和跨章节尚未替换。保留原Player Motion入口。仅文档更新，无新增Unity验证。
+
+2026-11-30 · DEMO/BLOOD-BEAST-P12：按用户授权独立完成Creep资源识别、55骨骼Generic接入、13动态片段／5姿势／2派生动作检查库、有限扑击与原创受击；同一CombatTest保留四只Zombie并新增血兽。真实Unity Play Mode专项56项、既有战斗回归99项通过，导出完整动作与双向接触交互GIF；独立AI与共享伤害事务支持打断、格挡、闪避、遮挡、死亡。原始资源及正式庭院沿用；Windows／独立包／长时性能未验。详见[报告](../../VampireHunter_Demo_Independent/Evidence/blood-beast-20261130/REPORT.md)，恢复于Backups/BloodBeast_P12_20261130；正式批准与T01–T16沿用。
+
+2026-11-30 · DEMO/COMBO-AIM-P13：按用户“combo的都挥砍方向对着鼠标移动方向”要求，R起手以当前镜头水平角为目标，三刀全程接受鼠标水平转向，最大480°/s；保留动画扭身与最终朝向。锁定时保留目标／白点，R期间允许手动水平镜头。Unity实播13项专项通过，逐帧角度、命中与暂停证据见[报告](../../VampireHunter_Demo_Independent/Evidence/combo-aim-p13-20261130/REPORT.md)。本指令替代Demo P9固定方向；正式批准与T01–T16不变。
+
+2026-11-30 · DEMO/NORMAL-SPEED-P14：按用户“然后加速单挥砍的两段”要求，现有CombatTest两段完整Sword Attack统一1.35倍，每刀约1.136秒；更新生成器与已保存场景，不裁片、不改32伤害／22体能／独立命中窗口。与P13共享[本轮报告](../../VampireHunter_Demo_Independent/Evidence/combo-aim-p13-20261130/REPORT.md)。
+
+2026-11-30 · DEMO/P13-P14-REGRESSION：最终Unity Play Mode转向13/13、加速后通用战斗100/100通过；保留首次97/2的编辑器墙钟等待失败记录，改用游戏unscaledTime后验证连点状态与实际逐刀接触。未修改正式系统批准。
+
+2026-11-30 · DEMO/ATTACK-MOVE-P15：按用户要求在走／跑出招时加入减速移动，普攻两段及R共用.92m/s目标上限；从实际速度平滑制动，松键停下，结束平滑恢复走跑。沿用P13转向与P14攻速，受击／防御／翻滚／死亡清理速度，CharacterController处理实体阻挡。Unity专项18/18，见[报告](../../VampireHunter_Demo_Independent/Evidence/attack-move-p15-20261130/REPORT.md)。正式GDD/F07沿用，不自动批准正式S01。
+
+2026-11-30 · DEMO/P15-REGRESSION：移动攻击专项18/18与原战斗回归100/100均通过，记录位移、速度、体能与刀刃轨迹，代码／场景摘要revision.json。实体键鼠手感、Windows、独立构建未测。
+
+2026-11-30 · DEMO/HELD-GUARD-P16：按用户本轮指令先保留原短格挡（LegacyTimed模式及文件快照），默认改为右键按住举剑、WASD减速移动、持续5体能/s；正面可格挡接触支付额外18，推剑后回举剑准备，松开／耗尽收招。复用原源动作.36准备／.62推剑，腿部单独行走；保留旧动作取消与共享伤害事务。真实Unity新版54/54、旧模式通用100/100，含Zombie／血兽真实接触，手机H.264视频与原始失败／最终结果见[报告](../../VampireHunter_Demo_Independent/Evidence/held-guard-p16-20261130/REPORT.md)。正式系统仍0/13，T01–T16与正式庭院沿用；无提交或推送。
+
+2026-11-30 · DEMO/ROLL-SPEED-P17：按用户要求将完整翻滚提至1.25倍，时长由约1.467s缩至1.173s；原位移／无敌进度同步加快，20体能与.85s冷却沿用。真实Unity通用回归100/100通过，[证据与恢复](../../VampireHunter_Demo_Independent/Evidence/roll-speed-p17-20261130/REPORT.md)。正式批准、T01–T16与庭院沿用；未提交推送。
+
+2026-11-30 · DEMO/NORMAL-AIM-P18：按用户要求把R的鼠标方向适配两段完整普攻，起手朝可见水平镜头、全程480°/s平滑转向，连续两刀沿用瞄准；锁定时保留目标白点，普通挥砍期间也允许手动水平镜头。攻速／费用／伤害／减速移动沿用，真实Unity转向专项33/33（含原R回归）、通用战斗100/100，[原始结果及恢复](../../VampireHunter_Demo_Independent/Evidence/normal-aim-p18-20261130/REPORT.md)。正式批准与T01–T16沿用，未提交或推送。
+
+2026-12-01 · DOCS/BLOOD-BEAST-GIT-HANDOFF：按用户最终指令仅准备交给另一个AI的本地commit/单独正常push操作提示词、P12–P18更新总表和README战斗模块候选；核对本地/GitHub main同为947d488。当前会话.git只读且CLI DNS失败，未commit、push或上传LFS。用户明确接受提示词交接，见[授权记录](Review_Evidence/DEMO_BLOOD_BEAST_GIT_HANDOFF_20261201.md)、[操作提示词](../../开发记录/2026-12-01_AI_血兽更新Git与GitHub操作提示词.md)。未重跑Unity，既有实测按历史引用；正式批准/T01–T16沿用。

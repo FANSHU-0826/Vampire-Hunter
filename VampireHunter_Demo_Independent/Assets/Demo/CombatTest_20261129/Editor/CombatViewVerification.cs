@@ -57,7 +57,7 @@ namespace VampireCombatTest.Editor
             {
                 SessionState.EraseBool(Pending+".Manual");
                 var arena=UnityEngine.Object.FindObjectOfType<CombatArena>();arena.hero.weapon.equipped=true;Place(arena.hero,Vector3.zero);
-                Vector3[] positions={new Vector3(1.2f,0,3),new Vector3(-2.5f,0,4),new Vector3(3,0,5),new Vector3(0,0,8)};
+                Vector3[] positions={new Vector3(1.2f,0,3),new Vector3(-2.5f,0,4),new Vector3(3,0,5),new Vector3(0,0,8),new Vector3(4,0,7)};
                 for(int i=0;i<arena.enemies.Length;i++){arena.enemies[i].hasControl=false;arena.enemies[i].health=1000;Place(arena.enemies[i],positions[i]);}
                 File.WriteAllText(Output+"/manual-input.txt","Native MMB/wheel/WASD check / "+DateTime.Now.ToString("O")+"\n");
             }

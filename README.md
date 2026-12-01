@@ -6,17 +6,19 @@
 
 Unity 2022.3.62f3 / URP / macOS 开发，迁移至 Windows 时保持同版本。
 
-## 新人物与战斗动作模组（P11）
+## 血兽与人物战斗动作模组（P12–P18）
 
-**[动作模组与操作说明](VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/README.md)** · **[人物与战斗改动总表](开发记录/2026-11-30_新人物与战斗系统改动.md)**
+**[动作模组与操作说明](VampireHunter_Demo_Independent/Assets/Demo/CombatTest_20261129/README.md)** · **[血兽与战斗更新总表](开发记录/2026-12-01_血兽与战斗系统更新.md)**
 
-Hooded Rogue 兜帽人物整合已有 Humanoid 动画库、剑与握剑姿势，包含移动、奔跑、翻滚、受击、死亡和拔收剑。左键交替执行完整的右上至左下挥砍与左下至右上反手回挥；R 三段连招保持起手朝向，格挡在原时长内提速播完整动作，保留体能条。收刀完成后隐藏剑身，再次拔刀时恢复显示。
+同一战斗测试场景保留四只差异化 Zombie，新增 Creep 血兽。血兽沿用55骨骼Generic模型，提供20条动作/姿势检查库，包含近距离双爪、撕咬、中距离蓄力扑击、喘息、嗅探、咆哮、受击与死亡。玩家刀刃与血兽爪牙通过真实接触产生伤害、打断、格挡、闪避与击杀。
 
-中键锁定最近敌人，滚轮切换，当前目标显示白点；镜头采用平滑跟随、转向限速与墙体避障。测试场景包含四只差异化僵尸，并提供人物／僵尸动作库检查。
+Hooded Rogue 左键交替下劈与反手上挑，两段完整动画均1.35倍速；普攻与R三段连招全程跟随鼠标水平镜头方向平滑转向，并可按WASD减速移动。右键按住举剑防守，可移动且持续耗体力；挡住攻击时推剑、额外扣体力，再回到举剑准备；松开或体力耗尽收剑。原短格挡可切回。翻滚已提高至1.25倍速。
 
-在唯一工程 `VampireHunter_Demo_Independent` 中，通过 **Vampire Demo → Combat Test → Open Combat Scene** 打开并 Play。当前模组已接入独立战斗测试，跨章节玩家替换仍待接入；原 [Player Motion 模块](Modules/PlayerMotion/README.md)保留作为既有章节实现。
+中键锁定最近敌人、滚轮切换、白点提示及阻尼镜头保留，挥砍时可手动调整方向。拔收剑完整播放，收刀后隐藏剑身。唯一工程为 `VampireHunter_Demo_Independent`，菜单 **Vampire Demo → Combat Test → Open Combat Scene** 打开并Play；F8可检查猎人、Zombie和血兽动作库。此处为独立测试模组，正式庭院/跨章节人物替换仍待接入；既有[Player Motion模块](Modules/PlayerMotion/README.md)保留。
 
-真实 Unity 战斗验证 **97/97**；既有锁定／镜头专项 **43/43**、R 朝向专项 **32/32**。详见 [P11 验证报告](VampireHunter_Demo_Independent/Evidence/combat-test-20261129/sheathed-sword-p11/REPORT.md)。Windows、独立构建及完整键鼠试玩待验证。
+既有真实Unity证据：血兽专项 **56/56**、持续格挡 **54/54**、普攻/R转向 **33/33**、最新通用战斗回归 **100/100**。分别见[血兽报告](VampireHunter_Demo_Independent/Evidence/blood-beast-20261130/REPORT.md)、[防守报告](VampireHunter_Demo_Independent/Evidence/held-guard-p16-20261130/REPORT.md)、[转向报告](VampireHunter_Demo_Independent/Evidence/normal-aim-p18-20261130/REPORT.md)。这些检查不是本次上传重新运行的测试；Windows、独立构建及完整实体键鼠试玩待验。
+
+[血兽完整动作MP4](VampireHunter_Demo_Independent/Evidence/blood-beast-20261130/blood-beast-motions.mp4) · [血兽攻击交互MP4](VampireHunter_Demo_Independent/Evidence/blood-beast-20261130/blood-beast-interactions.mp4) · [持续防守MP4](VampireHunter_Demo_Independent/Evidence/held-guard-p16-20261130/held-guard-demo.mp4)
 
 ## 打开正确的工程
 
