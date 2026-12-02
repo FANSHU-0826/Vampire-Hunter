@@ -5,11 +5,13 @@ using UnityEngine;
 public class LibraryShelfClicker : MonoBehaviour
 {
     public Camera viewCamera;
+    public CourtyardLibraryConnection connection;
     public float reach = 5f;
 
     void Update()
     {
-        if (FieldNotesJournal.BlocksInput || !Input.GetMouseButtonDown(0)) return;
+        if (FieldNotesJournal.BlocksInput || !Input.GetMouseButtonDown(0) ||
+            (connection && !connection.ContainsHallPosition(transform.position))) return;
         var cam = viewCamera ? viewCamera : Camera.main;
         if (!cam) return;
         var ray = cam.ScreenPointToRay(Input.mousePosition);

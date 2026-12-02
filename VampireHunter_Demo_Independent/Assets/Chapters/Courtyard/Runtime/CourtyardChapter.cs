@@ -14,9 +14,22 @@ public sealed class CourtyardChapter : MonoBehaviour, IDemoChapterHealthHandler
     CourtyardPresentation presentation;
     public DemoHealth PlayerHealth => health;
     public CourtyardInteraction Nearby => nearby;
-    bool IsDelivery => CourtyardRegionLink.IsCourtyard(gameObject.scene.name);
+    public CourtyardLibraryConnection libraryConnection;
+    bool openedContinuousLibrary;
+    bool IsFormalConnection => libraryConnection && libraryConnection.IsFormal;
+    bool UsesPersistentSave => !libraryConnection || libraryConnection.CanWriteRun;
+    public bool RequiresLibraryDoorInteraction => libraryConnection && libraryConnection.IsContinuous && !openedContinuousLibrary;
+    bool IsDelivery => libraryConnection || CourtyardRegionLink.IsCourtyard(gameObject.scene.name);
     public Transform Objective { get; private set; }
-    public bool HolyWaterUnlocked => !IsDelivery || (State!=null && (State.holyWaterUnlocked || State.cleared));
+    [SerializeField] GameObject courtyardVillagerModel;
+    internal GameObject CourtyardVillagerModel => courtyardVillagerModel;
+    public bool UsesThreeClues => libraryConnection || gameObject.scene.name == CourtyardRegionLink.OrbitCourtyardScene;
+    public bool StoryOnly => UsesThreeClues;
+    public bool CanConfirmInvestigation => UsesThreeClues && State != null && State.cleared &&
+        State.evidence && State.tally && State.inscription && !State.courtyardConclusion && !loading && !health.IsDead;
+    public bool LibraryOpen => State != null && State.inscription && (!IsDelivery || State.courtyardConclusion);
+    CourtyardInvestigationScene investigation;
+    public bool HolyWaterUnlocked => !StoryOnly && (!IsDelivery || (State!=null && (State.holyWaterUnlocked || State.cleared)));
     public float HolyCooldown => Mathf.Max(0, holyReady-Time.time);
     CourtyardInteraction[] interactions;
     bool hasChapel;
@@ -25,7 +38,10 @@ public sealed class CourtyardChapter : MonoBehaviour, IDemoChapterHealthHandler
     CourtyardInteraction nearby; bool loading; float holyReady;
     void Start() {
         health=GetComponent<DemoHealth>(); movement=GetComponent<DemoMovement>();
-        State=CourtyardSave.Read(); health.RestoreHealth(State.hp);FieldNotesJournal.Ensure().RestoreRecords(State.fieldNotes);
+        State = libraryConnection ? libraryConnection.RunProgress : CourtyardSave.Read();
+        openedContinuousLibrary = IsFormalConnection && State.libraryEntranceOpened;
+        health.RestoreHealth(State.hp);
+        FieldNotesJournal.Ensure().RestoreRecords(State.fieldNotes);
         thrall.Died+=EnemyDefeated; beast.Died+=EnemyDefeated;
         foreach(var listener in GetComponentsInChildren<AudioListener>(true)) listener.enabled=false;
         foreach(var camera in GetComponentsInChildren<Camera>(true)) { camera.enabled=false; camera.tag="Untagged"; }
@@ -37,18 +53,46 @@ public sealed class CourtyardChapter : MonoBehaviour, IDemoChapterHealthHandler
             sceneListener.enabled=true;
         }
         thrallStart=thrall.transform.position; beastStart=beast.transform.position;
+        if (StoryOnly)
+        {
+            State.cleared = true;
+            message = "Investigate the silver marks at the chapel.";
+            investigation = CourtyardInvestigationScene.Install(this);
+        }
         ConfigureEnemies(); SetLocks(false);
         interactions=FindObjectsOfType<CourtyardInteraction>();
         if(IsDelivery) {
             libraryScene=CourtyardLibraryArrival.SceneName;
             hasChapel=TryChapel(out chapel);
             if(hasChapel) InstallCheckpointTrigger();
-            if(State.checkpoint=="room01.chapel" && hasChapel)
-                GetComponent<NavMeshAgent>().Warp(chapel);
+            var agent = GetComponent<NavMeshAgent>();
+            bool restoredHall = IsFormalConnection && State.destination == CourtyardLibraryConnection.HallCheckpoint &&
+                LibraryOpen && openedContinuousLibrary && TryRestoreHallCheckpoint(agent);
+            if (!restoredHall && UsesPersistentSave && State.checkpoint == "room01.chapel" && hasChapel)
+                agent.Warp(chapel);
+            if (!libraryConnection && investigation != null && State.destination == gameObject.scene.name && LibraryOpen &&
+                GetComponent<NavMeshAgent>().Warp(investigation.LibraryArrival))
+            {
+                State.destination = "";
+                Save();
+            }
             presentation=gameObject.AddComponent<CourtyardPresentation>();
             presentation.Initialize(this);
         }
     }
+    bool TryRestoreHallCheckpoint(NavMeshAgent agent)
+    {
+        var hall = libraryConnection.continuousHall;
+        var entrance = hall.TransformPoint(new Vector3(21f, 0f, 1.5f));
+        if (!NavMesh.SamplePosition(entrance, out var point, .65f, agent.areaMask) || !agent.Warp(point.position))
+            return false;
+        transform.rotation = hall.rotation;
+        var camera = Camera.main;
+        if (camera && camera.TryGetComponent(out DemoCamera orbit))
+            orbit.RestoreConnectionView(hall.eulerAngles.y, orbit.startPitch, false);
+        return true;
+    }
+
     void ConfigureEnemies() {
         foreach(var e in new[]{thrall,beast}) {
             e.gameObject.SetActive(!State.cleared); e.enabled=false;
@@ -59,10 +103,29 @@ public sealed class CourtyardChapter : MonoBehaviour, IDemoChapterHealthHandler
     void SetLocks(bool locked) {
         CombatActive=locked;
         entranceBarrier.enabled=locked;
-        libraryBarrier.enabled=locked || !State.inscription || (IsDelivery && !State.courtyardConclusion);
+        libraryBarrier.enabled = locked || !LibraryOpen || RequiresLibraryDoorInteraction;
+        if (libraryConnection && libraryConnection.IsContinuous &&
+            libraryBarrier.TryGetComponent(out NavMeshObstacle doorObstacle))
+            doorObstacle.enabled = libraryBarrier.enabled;
+        investigation?.SetLibraryOpen(!libraryBarrier.enabled);
     }
     void Update() {
-        if(State==null || loading || CourtyardPresentation.BlocksInput || health.IsDead || EvidenceInspection.IsOpen || FieldNotesJournal.BlocksInput) return;
+        bool inHall = libraryConnection && libraryConnection.ContainsHallPosition(transform.position);
+        if (IsFormalConnection && State != null && !loading && !health.IsDead)
+        {
+            bool atHallCheckpoint = State.destination == CourtyardLibraryConnection.HallCheckpoint;
+            if (inHall != atHallCheckpoint)
+            {
+                State.destination = inHall ? CourtyardLibraryConnection.HallCheckpoint : "";
+                Save();
+            }
+        }
+        if (inHall)
+        {
+            nearby = null;
+            return;
+        }
+        if(State==null || loading || DemoPauseMenu.BlocksInput || CourtyardPresentation.BlocksInput || health.IsDead || EvidenceInspection.IsOpen || FieldNotesJournal.BlocksInput) return;
         if(!State.cleared) {
             if(!CombatActive && Vector3.Distance(transform.position,thrallStart)<9) {
                 SetLocks(true); thrall.enabled=true;thrall.GetComponent<CourtyardEnemyAttack>().active=true;
@@ -83,7 +146,7 @@ public sealed class CourtyardChapter : MonoBehaviour, IDemoChapterHealthHandler
         nearby=null;float best=float.MaxValue;
         Objective=State.cleared ? null : thrall.IsAlive ? thrall.transform : beast.transform;
         foreach(var item in interactions) {
-            if(State.cleared && item.kind==(State.inscription ? CourtyardInteraction.Kind.LibraryDoor : State.evidence ? CourtyardInteraction.Kind.Inscription : CourtyardInteraction.Kind.Evidence))
+            if (State.cleared && item.kind == ObjectiveKind())
                 Objective=item.transform;
             float d=Vector3.Distance(transform.position,item.transform.position);
             if(d<item.range && d<best) {nearby=item;best=d;}
@@ -95,6 +158,18 @@ public sealed class CourtyardChapter : MonoBehaviour, IDemoChapterHealthHandler
         if(nearby && Input.GetKeyDown(KeyCode.E)) Interact(nearby.kind);
         if(Input.GetKeyDown(KeyCode.Q)) UseHolyWater();
     }
+    CourtyardInteraction.Kind? ObjectiveKind()
+    {
+        if (!State.evidence) return CourtyardInteraction.Kind.Evidence;
+        if (LibraryOpen) return CourtyardInteraction.Kind.LibraryDoor;
+        if (UsesThreeClues && !State.tally) return CourtyardInteraction.Kind.Tally;
+        if (!State.inscription) return CourtyardInteraction.Kind.Inscription;
+        return UsesThreeClues ? (CourtyardInteraction.Kind?)null : CourtyardInteraction.Kind.LibraryDoor;
+    }
+
+    bool IsNear(CourtyardInteraction.Kind kind) => System.Array.Exists(interactions, item =>
+        item.kind == kind && Vector3.Distance(transform.position, item.transform.position) < item.range);
+
     public void EnemyDefeated() {
         // DemoEnemy sends this before disabling its GameObject; Health is already zero.
         if(State.cleared || thrall.IsAlive || beast.IsAlive) return;
@@ -103,6 +178,8 @@ public sealed class CourtyardChapter : MonoBehaviour, IDemoChapterHealthHandler
     }
     public bool Interact(CourtyardInteraction.Kind kind) {
         if(State==null || CombatActive || loading || health.IsDead) {return Tell("Finish the encounter first.","请先结束当前战斗。");}
+        if (UsesThreeClues && (kind != CourtyardInteraction.Kind.ReturnDoor || IsFormalConnection) &&
+            !IsNear(kind)) return false;
         switch(kind) {
             case CourtyardInteraction.Kind.Checkpoint:
                 if(State.checkpoint!="room01.chapel")State.checkpoint="room01.entrance"; Save(); message="Entrance checkpoint saved."; return true;
@@ -110,22 +187,54 @@ public sealed class CourtyardChapter : MonoBehaviour, IDemoChapterHealthHandler
                 if(!State.cleared) {return Tell("Defeat both creatures before inspecting the evidence.","击败两只怪物后再调查。");}
                 State.evidence=true;
                 if(presentation)presentation.ReadEvidence();
-                Save();message="Elias's silver blade left these marks. The dark-red symbols are unfamiliar.";return true;
+                Save();message="Elias's silver blade left these marks.";return true;
+            case CourtyardInteraction.Kind.Tally:
+                if (!UsesThreeClues || !State.cleared || !State.evidence)
+                    return Tell("Inspect the silver marks at the chapel first.", "先查看礼拜堂的银痕。");
+                State.tally = true;
+                FieldNotesJournal.Ensure().Record("room01.tally");
+                presentation.ReadTally();
+                Save();
+                return true;
             case CourtyardInteraction.Kind.Inscription:
                 if(IsDelivery && !System.Array.Exists(interactions,item=>item.kind==kind &&
                     Vector3.Distance(transform.position,item.transform.position)<=item.range))
                     return Tell("Climb the main stairs to read the mausoleum inscription.","沿主楼梯走上陵墓平台，再阅读铭文。");
                 if(!State.evidence) {return Tell("Investigate Elias's combat traces first.","先调查埃利亚斯留下的战斗痕迹。");}
                 State.inscription=true;SetLocks(false);
+                if (UsesThreeClues) FieldNotesJournal.Ensure().Record("room01.trailmark");
                 if(presentation)presentation.ReadWarning();
                 Save();message="If you reach this place, do not trust everything you see. — Elias Voss";return true;
             case CourtyardInteraction.Kind.LibraryDoor:
+                if (libraryConnection && LibraryOpen)
+                {
+                    if (RequiresLibraryDoorInteraction)
+                    {
+                        openedContinuousLibrary = true;
+                        SetLocks(false);
+                        if (IsFormalConnection)
+                        {
+                            State.libraryEntranceOpened = true;
+                            Save();
+                        }
+                    }
+                    return true;
+                }
+                if (UsesThreeClues && !LibraryOpen)
+                {
+                    if (!State.cleared) return Tell("Clear the courtyard.", "清理庭院。");
+                    if (!State.evidence) return Tell("Inspect the silver marks at the chapel.", "查看礼拜堂的银痕。");
+                    if (!State.tally) return Tell("Inspect the bodies in the upper arcade.", "查看楼上拱廊内的遗体。");
+                    if (!State.inscription) return Tell("Read the warning at the top of the mausoleum.", "到陵墓顶层阅读警告。");
+                    return Tell("J — Review the clues in Field Notes.", "按 J 在调查日志里确认线索。");
+                }
                 if(!State.inscription) {return Tell("Read the warning after investigating the silver marks.","调查银痕后，再读铭文上的警告。");}
                 if(presentation && !State.courtyardConclusion) {presentation.ReadWarning(); return false;}
                 if(!Application.CanStreamedLevelBeLoaded(libraryScene)) {message="Library scene is not installed in this build.";return false;}
                 State.returnScene=SceneManager.GetActiveScene().name;State.destination=libraryScene; Save(); StartCoroutine(Transition());return true;
             case CourtyardInteraction.Kind.ReturnDoor:
-                string prologue = gameObject.scene.name == CourtyardRegionLink.OrbitCourtyardScene
+                if (!UsesPersistentSave) return false;
+                string prologue = CourtyardRegionLink.IsOrbitCourtyard(gameObject.scene.name)
                     ? CourtyardRegionLink.OrbitPrologueScene : CourtyardRegionLink.PrologueScene;
                 if(!Application.CanStreamedLevelBeLoaded(prologue)) {message="Prologue scene is not installed in this build.";return false;}
                 State.prologueComplete=true;State.returnScene=SceneManager.GetActiveScene().name;Save();loading=true;movement.TakeManualControl();movement.enabled=false;CourtyardRegionLink.PreparePrologueReturn();SceneManager.LoadSceneAsync(prologue);return true;
@@ -203,12 +312,13 @@ public sealed class CourtyardChapter : MonoBehaviour, IDemoChapterHealthHandler
         body.useGravity=false;
         beacon.AddComponent<CourtyardCheckpoint>().Chapter=this;
     }
-    public void ConfirmInvestigation() {
-        if(State==null || !State.inscription || !State.evidence) return;
+    public bool ConfirmInvestigation() {
+        if (State == null || !State.inscription || !State.evidence || (UsesThreeClues && !CanConfirmInvestigation)) return false;
         State.courtyardConclusion=true;
         FieldNotesJournal.Ensure().Record("room01.conclusion");
         SetLocks(CombatActive);
         Save();
+        return true;
     }
     public void ActivateChapelCheckpoint() {
         if(State==null || !State.cleared || health.IsDead || State.checkpoint=="room01.chapel")return;
@@ -227,7 +337,7 @@ public sealed class CourtyardChapter : MonoBehaviour, IDemoChapterHealthHandler
         position=spawn.position;
         return false;
     }
-    public void Save() {State.hp=Mathf.Max(1,health.Health);State.fieldNotes=FieldNotesJournal.Ensure().ExportRecords();State.Write();}
+    public void Save() {State.hp=Mathf.Max(1,health.Health);State.fieldNotes=FieldNotesJournal.Ensure().ExportRecords();if(UsesPersistentSave)State.Write();}
     void OnApplicationQuit() {if(State!=null && health && !health.IsDead) Save();}
     void OnGUI() {
         if(State==null || presentation) return;

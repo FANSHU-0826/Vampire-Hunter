@@ -9,10 +9,12 @@ public sealed class CourtyardRegionLink : MonoBehaviour
     public const string OrbitPrologueScene = "Prologue_CastleVista";
     public const string OrbitCourtyardScene = "Courtyard_Orbit";
     public static bool IsPrologue(string scene) => scene == PrologueScene || scene == OrbitPrologueScene;
-    public static bool IsCourtyard(string scene) => scene == DeliveryScene || scene == OrbitCourtyardScene;
+    public static bool IsCourtyard(string scene) => scene == DeliveryScene || IsOrbitCourtyard(scene);
+    public static bool IsOrbitCourtyard(string scene) =>
+        scene == OrbitCourtyardScene || scene == CourtyardLibraryConnection.FormalScene;
 
     public Transform overlookExit;
-    string Destination => gameObject.scene.name == OrbitPrologueScene ? OrbitCourtyardScene : DeliveryScene;
+    string Destination => gameObject.scene.name == OrbitPrologueScene ? CourtyardLibraryConnection.FormalScene : DeliveryScene;
     public bool IsAvailable => flow && flow.Current==DemoPrologueFlow.Stage.Complete;
     static bool returningFromCourtyard;
     DemoPrologueFlow flow;bool loading;
@@ -36,7 +38,7 @@ public sealed class CourtyardRegionLink : MonoBehaviour
         if(!returningFromCourtyard)
         {
             // Starting from the prologue is a fresh run. Keep previous runs on disk.
-            CourtyardSave.Slot = "courtyard-run-" + System.Guid.NewGuid().ToString("N");
+            CourtyardSave.Slot = CourtyardSave.NewRunSlot();
             FieldNotesJournal.Ensure().NewGame();
             return;
         }
@@ -55,7 +57,29 @@ public sealed class CourtyardRegionLink : MonoBehaviour
     public bool EnterCourtyard() {
         if(!IsAvailable||loading||(overlookExit && !NearDoor())||!Application.CanStreamedLevelBeLoaded(Destination))return false;
         var state=CourtyardSave.Read();state.prologueComplete=true;state.hp=GetComponent<DemoHealth>().Health;state.fieldNotes=FieldNotesJournal.Ensure().ExportRecords();state.Write();
-        GetComponent<DemoMovement>().TakeManualControl();loading=true;SceneManager.LoadSceneAsync(Destination);return true;
+        if (Destination == CourtyardLibraryConnection.FormalScene) CourtyardSave.RememberRun();
+        LoadCourtyard();
+        return true;
     }
+    internal bool HasSavedRun => Destination == CourtyardLibraryConnection.FormalScene &&
+        CourtyardSave.TryReadLatestRun(out _, out _);
+
+    internal bool ContinueSavedRun()
+    {
+        if (loading || Destination != CourtyardLibraryConnection.FormalScene ||
+            !Application.CanStreamedLevelBeLoaded(Destination) ||
+            !CourtyardSave.TryReadLatestRun(out var slot, out _)) return false;
+        CourtyardSave.Slot = slot;
+        LoadCourtyard();
+        return true;
+    }
+
+    void LoadCourtyard()
+    {
+        GetComponent<DemoMovement>().TakeManualControl();
+        loading = true;
+        SceneManager.LoadSceneAsync(Destination);
+    }
+
     void OnGUI(){if(IsAvailable && !PrologueNarrative.BlocksInput && !EvidenceInspection.IsOpen && NearDoor())GUI.Box(new Rect(Screen.width/2-170,Screen.height-115,340,35),overlookExit ? "E — Enter the castle courtyard" : "E — Follow the trail into the castle courtyard");}
 }

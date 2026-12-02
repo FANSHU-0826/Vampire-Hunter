@@ -12,6 +12,8 @@ public sealed class FieldNotesJournal : MonoBehaviour
     public bool Concluded {get;private set;}
     public bool WrongAttempt {get;private set;}
     bool open;
+    bool wrongCourtyardChoice;
+    CourtyardChapter courtyard;
     int blockFrame;
     float savedTime;
     RenderTexture backdrop;
@@ -31,7 +33,7 @@ public sealed class FieldNotesJournal : MonoBehaviour
     }
     void Awake(){if(Instance&&Instance!=this){Destroy(gameObject);return;}Instance=this;DontDestroyOnLoad(gameObject);discovered.Add("mission");SceneManager.activeSceneChanged+=SceneChanged;}
     void OnDestroy(){if(Instance!=this)return;Close();SceneManager.activeSceneChanged-=SceneChanged;Instance=null;}
-    void SceneChanged(Scene before,Scene after){Close();}
+    void SceneChanged(Scene before,Scene after){Close();courtyard=null;wrongCourtyardChoice=false;}
     public string[] ExportRecords() { var entries=new string[discovered.Count];discovered.CopyTo(entries);return entries; }
     public void RestoreRecords(string[] entries) { if(entries!=null)foreach(var id in entries)Record(id); }
     public bool Has(string id){return discovered.Contains(id);}
@@ -42,6 +44,12 @@ public sealed class FieldNotesJournal : MonoBehaviour
     {
         if(CourtyardPresentation.BlocksInput||CinematicChapterReveal.IsPlaying||open||EvidenceInspection.IsOpen||(PrologueNarrative.Instance&&PrologueNarrative.Instance.HasPanel))return;
         foreach(var player in FindObjectsOfType<DemoMovement>())player.TakeManualControl();
+        courtyard = FindObjectOfType<CourtyardChapter>();
+        if (courtyard && courtyard.CanConfirmInvestigation)
+        {
+            selected = "courtyard";
+            contentScroll = Vector2.zero;
+        }
         Capture();savedTime=Time.timeScale;Time.timeScale=0;open=true;
     }
     public void Close(){if(!open)return;open=false;Time.timeScale=savedTime;blockFrame=Time.frameCount+1;if(backdrop){backdrop.Release();Destroy(backdrop);backdrop=null;}}
@@ -49,11 +57,25 @@ public sealed class FieldNotesJournal : MonoBehaviour
     {
         if(open) {
             if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.J))Close();
+            else if (selected == "courtyard" && courtyard && courtyard.CanConfirmInvestigation)
+            {
+                if (Input.GetKeyDown(KeyCode.Alpha1)) ResolveCourtyard(true);
+                if (Input.GetKeyDown(KeyCode.Alpha2)) ResolveCourtyard(false);
+                if (Input.GetKeyDown(KeyCode.DownArrow)) CycleArticle(1);
+                if (Input.GetKeyDown(KeyCode.UpArrow)) CycleArticle(-1);
+            }
             else if(Input.GetKeyDown(KeyCode.DownArrow)||Input.GetKeyDown(KeyCode.UpArrow))
                 CycleArticle(Input.GetKeyDown(KeyCode.UpArrow)?-1:1);
         }
         else if(!CinematicChapterReveal.IsPlaying&&Input.GetKeyDown(KeyCode.J)&&!EvidenceInspection.IsOpen&&(!PrologueNarrative.Instance||!PrologueNarrative.Instance.HasPanel))Open();
     }
+    public bool ResolveCourtyard(bool eastBridge)
+    {
+        if (!open || !courtyard || !courtyard.CanConfirmInvestigation) return false;
+        wrongCourtyardChoice = !eastBridge;
+        return eastBridge && courtyard.ConfirmInvestigation();
+    }
+
     void CycleArticle(int direction)
     {
         var items=new List<string> {"mission"};
@@ -134,11 +156,22 @@ public sealed class FieldNotesJournal : MonoBehaviour
             float noteY=235;
             if(Has("room01.silver")) noteY=Section(noteY,CourtyardText.Get("SILVER MARKS","银痕"),CourtyardText.Silver);
             if(Has("room01.runes")) noteY=Section(noteY,CourtyardText.Get("DARK-RED RUNES","暗红符文"),CourtyardText.Runes);
-            if(Has("room01.warning")) noteY=Section(noteY,"Elias Voss",CourtyardText.Warning);
+            if (courtyard && courtyard.CanConfirmInvestigation)
+            {
+                GUI.Label(ArticleRect(530,noteY,930,40),CourtyardText.Get("Where should I look next?", "接下来去哪里查？"),StoryUi.Text(25,false,true));
+                if (StoryUi.NoteChoice(ArticleRect(535,noteY+42,925,49), CourtyardText.Get("1   Follow the trail across the east bridge to the library.", "1   沿东桥去图书馆。"))) ResolveCourtyard(true);
+                if (StoryUi.NoteChoice(ArticleRect(535,noteY+98,925,49), CourtyardText.Get("2   Follow Elias back through the west gate.", "2   从西门追踪埃利亚斯。"))) ResolveCourtyard(false);
+                if (wrongCourtyardChoice)
+                    GUI.Label(ArticleRect(535,noteY+151,925,46),CourtyardText.Get("The tally names the library. Elias marked the east bridge.", "登记牌写的是图书馆。埃利亚斯标出的是东桥。"),StoryUi.Text(21));
+                noteY += wrongCourtyardChoice ? 220 : 180;
+            }
+            if (Has("room01.tally")) noteY=Section(noteY,CourtyardText.Get("THE BODIES AND THE TALLY","遗体与登记牌"),CourtyardText.Tally);
+            if (Has("room01.warning")) noteY=Section(noteY,"Elias Voss",CourtyardText.Warning +
+                (Has("room01.trailmark") ? "\n" + CourtyardText.TrailMark : ""));
             if(Has("room01.holywater")) noteY=Section(noteY,CourtyardText.Get("HUMAN SKILL","人类技能"),
                 CourtyardText.Get("Holy Water · Aim at nearby ground and press Q to interrupt an enemy in the splash.",
                     "圣水 · 瞄准附近的地面并按 Q，打断溅射范围内的敌人。"));
-            if(Has("room01.conclusion")) Section(noteY,CourtyardText.Get("CONCLUSION","推理"),CourtyardText.Conclusion);
+            if(Has("room01.conclusion")) Section(noteY,CourtyardText.Get("CONCLUSION","推理"), Has("room01.tally") ? CourtyardText.Conclusion : CourtyardText.EarlierConclusion);
             return;
         }
         string title=selected=="mission"?"The Order’s Mission":selected=="trail"?"Blood Trail":selected=="emblem"?"The Worn Cross":selected=="witness"?"Witness Account":selected=="elias"?"Elias Voss":selected=="villager"?"The Witness":selected=="village"?"The Village":selected=="forest"?"The Forest":"The Castle";
@@ -180,7 +213,7 @@ public sealed class FieldNotesJournal : MonoBehaviour
         if(placesExpanded){Entry(sy,"village","The Village");sy+=56;if(Has("forest")){Entry(sy,"forest","The Forest");sy+=56;}if(Has("mentor")){Entry(sy,"castle","The Castle");sy+=56;}}
         StoryUi.Rule(new Rect(110,sy+3,333,1));
         // Scroll only the article; keep category navigation and Close fixed.
-        GUI.BeginGroup(new Rect(500,140,990,765));contentScroll=GUI.BeginScrollView(new Rect(0,0,990,765),contentScroll,new Rect(0,0,990,selected=="courtyard"?980:selected=="mission"&&!Concluded&&feedback.Length>0?1030:765),GUIStyle.none,selected=="courtyard"||(selected=="mission"&&!Concluded&&feedback.Length>0)?GUI.skin.verticalScrollbar:GUIStyle.none);
+        GUI.BeginGroup(new Rect(500,140,990,765));contentScroll=GUI.BeginScrollView(new Rect(0,0,990,765),contentScroll,new Rect(0,0,990,selected=="courtyard"?1250:selected=="mission"&&!Concluded&&feedback.Length>0?1030:765),GUIStyle.none,selected=="courtyard"||(selected=="mission"&&!Concluded&&feedback.Length>0)?GUI.skin.verticalScrollbar:GUIStyle.none);
         DrawContent();GUI.EndScrollView();GUI.EndGroup();
         GUI.matrix=old;GUI.color=color;GUI.depth=depth;
     }

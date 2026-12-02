@@ -9,9 +9,12 @@ EditorBuildSettings:
     path: Assets/Demo/Scenes/Prologue_CastleVista.unity
     guid: 2a638f3553e0e49eba203cf972a1d52c
   - enabled: 1
+    path: Assets/Demo/LibraryConnection/Courtyard_LibraryHall.unity
+    guid: 5dcf1f133dfd46fbac01a485c8a8acd0
+  - enabled: 0
     path: Assets/Chapters/Courtyard/Scenes/Courtyard_Orbit.unity
     guid: 7e530b27e2c93477c83d4116c675a589
-  - enabled: 1
+  - enabled: 0
     path: Assets/Chapters/LibraryHall/Scenes/LibraryHall_Presentation_Detail.unity
     guid: 15428404358b942d38fb29e01487449c
   - enabled: 0

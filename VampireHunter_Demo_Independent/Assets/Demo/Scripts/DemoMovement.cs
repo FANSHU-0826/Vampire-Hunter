@@ -9,6 +9,7 @@ public class DemoMovement : MonoBehaviour
     public Camera viewCamera;
     public LayerMask groundMask;
     DemoCamera follow;
+    bool storyOnly;
     public bool UsesOrbitControls => follow && follow.orbit;
     public bool MouseLookActive => UsesOrbitControls && follow.MouseLookActive;
     public float speed = 4f;
@@ -37,7 +38,7 @@ public class DemoMovement : MonoBehaviour
     public DemoEnemy Target => enemy;
     public string message = "Left click to move; WASD takes control.";
 
-    void Awake() { agent = GetComponent<NavMeshAgent>(); agent.speed = EffectiveMoveSpeed; pursuitPath = new NavMeshPath(); }
+    void Awake() { storyOnly = TryGetComponent(out CourtyardChapter courtyard) && courtyard.StoryOnly; agent = GetComponent<NavMeshAgent>(); agent.speed = EffectiveMoveSpeed; pursuitPath = new NavMeshPath(); }
     void Start() { if (viewCamera) follow = viewCamera.GetComponent<DemoCamera>(); }
     void Update()
     {
@@ -148,6 +149,7 @@ public class DemoMovement : MonoBehaviour
 
     public bool TrySwing(Vector3 facing)
     {
+        if (storyOnly) return false;
         if (!UsesOrbitControls || follow.OrbitInputBlocked || !isActiveAndEnabled || IsDodging ||
             !agent.isOnNavMesh || Time.time < nextAttack || GetComponent<DemoHealth>().IsDead) return false;
         facing.y = 0f;
@@ -179,6 +181,7 @@ public class DemoMovement : MonoBehaviour
 
     public bool TryDodge(Vector3 direction)
     {
+        if (storyOnly) return false;
         if (EvidenceInspection.IsOpen) return false;
         var health = GetComponent<DemoHealth>();
         if (!agent || !agent.isOnNavMesh || (health && health.IsDead) || IsDodging || Time.time < dodgeReady) return false;

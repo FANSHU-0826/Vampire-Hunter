@@ -11,7 +11,8 @@ public sealed class DemoPauseMenu : MonoBehaviour
     public static bool BlocksInput => IsOpen || releasedFrame == Time.frameCount;
 
     DemoMovement movement;
-    bool open;
+    bool open, hasSavedRun;
+    CourtyardRegionLink prologueLink;
     float previousScale;
     bool previousAudioPause;
 
@@ -26,7 +27,7 @@ public sealed class DemoPauseMenu : MonoBehaviour
 
     static void Attach(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name != CourtyardRegionLink.OrbitPrologueScene && scene.name != CourtyardRegionLink.OrbitCourtyardScene)
+        if (scene.name != CourtyardRegionLink.OrbitPrologueScene && !CourtyardRegionLink.IsOrbitCourtyard(scene.name))
             return;
         var player = FindObjectOfType<DemoMovement>();
         if (player && player.gameObject.scene == scene && !player.GetComponent<DemoPauseMenu>())
@@ -53,6 +54,8 @@ public sealed class DemoPauseMenu : MonoBehaviour
             !movement.isActiveAndEnabled)
             return false;
 
+        prologueLink = GetComponent<CourtyardRegionLink>();
+        hasSavedRun = prologueLink && prologueLink.HasSavedRun;
         previousScale = Time.timeScale;
         previousAudioPause = AudioListener.pause;
         active = this;
@@ -95,9 +98,12 @@ public sealed class DemoPauseMenu : MonoBehaviour
         if (Button(new Rect(39, 106, 362, 50), Text("Resume game", "继续游戏"), true)) Resume();
         string sound = AudioListener.volume > 0.5f ? Text("Mute sound", "关闭声音") : Text("Enable sound", "开启声音");
         if (Button(new Rect(39, 168, 362, 50), sound, false)) DemoAudioControl.ToggleMute();
-        GUI.Label(new Rect(34, 248, 372, 29),
+        if (hasSavedRun && prologueLink &&
+            Button(new Rect(39, 221, 362, 37), Text("Load saved checkpoint", "读取存档检查点"), false) &&
+            prologueLink.ContinueSavedRun()) Resume();
+        GUI.Label(new Rect(34, 259, 372, 26),
             Text("Esc / Enter  Resume", "Esc / 回车  继续"), Label(17, false));
-        GUI.Label(new Rect(24, 278, 392, 26),
+        GUI.Label(new Rect(24, 285, 392, 25),
             Text("WASD  Move  ·  Mouse  Look  ·  J  Journal", "WASD 移动 · 鼠标 转向 · J 日志"), Label(15, false));
 
         GUI.matrix = matrix;

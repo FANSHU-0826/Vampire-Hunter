@@ -6,6 +6,8 @@ public sealed class CourtyardLibraryArrival : MonoBehaviour
 {
     public const string SceneName = "LibraryHall_Presentation_Detail";
     public enum Station { Map, Diary, Reset, Drive, Crypt, Seal }
+    [SerializeField] bool architecturalPreview;
+    public CourtyardLibraryConnection connection;
     readonly Transform[] anchors = new Transform[6];
     Vector3 entrance;
     DemoHealth health;
@@ -39,9 +41,10 @@ public sealed class CourtyardLibraryArrival : MonoBehaviour
         health = GetComponent<DemoHealth>();
         movement = GetComponent<DemoMovement>();
         puzzle = FindObjectOfType<LibraryHallPuzzle>();
-        progress = CourtyardSave.Read();
+        progress = connection ? connection.RunProgress :
+            architecturalPreview ? new CourtyardSave() : CourtyardSave.Read();
         if(progress.destination==SceneName)health.RestoreHealth(progress.hp);
-        FieldNotesJournal.Ensure().RestoreRecords(progress.fieldNotes);
+        if (!architecturalPreview) FieldNotesJournal.Ensure().RestoreRecords(progress.fieldNotes);
         defaultFont=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
         var names=new[] {"B_LayoutMap","C_DiaryI","J_ResetLever","G_ArchiveDrive","I_CryptDoor","S_BloodSeal"};
         for(int i=0;i<names.Length;i++) {
@@ -51,7 +54,14 @@ public sealed class CourtyardLibraryArrival : MonoBehaviour
         if(!anchors[(int)Station.Seal]) {
             var seal=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             seal.name=names[(int)Station.Seal];
-            seal.transform.SetPositionAndRotation(new Vector3(39,1.7f,22.4f),Quaternion.Euler(0,0,90));
+            Vector3 sealPosition = new Vector3(architecturalPreview ? 40.18f : 39f, 1.7f, 22.4f);
+            seal.transform.rotation = Quaternion.Euler(0, 0, 90);
+            if (connection && connection.IsContinuous)
+            {
+                seal.transform.SetParent(connection.continuousHall, false);
+                seal.transform.localPosition = sealPosition;
+            }
+            else seal.transform.position = sealPosition;
             seal.transform.localScale=new Vector3(1.08f,.08f,1.08f);
             Destroy(seal.GetComponent<Collider>());
             var renderer=seal.GetComponent<Renderer>();
@@ -78,6 +88,17 @@ public sealed class CourtyardLibraryArrival : MonoBehaviour
                 obstacle.carvingTimeToStationary=.15f;
             }
         }
+        if (architecturalPreview && !connection) {
+            var navigation = FindObjectOfType<Unity.AI.Navigation.NavMeshSurface>();
+            var agent = GetComponent<NavMeshAgent>();
+            agent.enabled = false;
+            navigation.BuildNavMesh();
+            if (NavMesh.SamplePosition(entrance, out var floor, 1f, agent.areaMask))
+                transform.position = floor.position;
+            agent.enabled = true;
+            if (!agent.isOnNavMesh)
+                Debug.LogError("Cathedral library preview: the entrance is outside the rebuilt NavMesh.");
+        }
         if(progress.libraryUnlocked) {
             foreach(var shelf in new[] {puzzle.r1,puzzle.r2,puzzle.r3})
                 if(!shelf.isOpen)shelf.Toggle();
@@ -87,16 +108,20 @@ public sealed class CourtyardLibraryArrival : MonoBehaviour
 
     void Update()
     {
-        if(progress==null || FieldNotesJournal.BlocksInput)return;
+        if(progress==null || DemoPauseMenu.BlocksInput || FieldNotesJournal.BlocksInput || !CanUseHall())return;
         if(reading) {
             if(Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.Escape)) ClosePage();
             return;
         }
-        if(NearEntrance() && Input.GetKeyDown(KeyCode.Escape)) {ReturnToCourtyard();return;}
+        if(!connection && NearEntrance() && Input.GetKeyDown(KeyCode.Escape)) {ReturnToCourtyard();return;}
         if(Time.frameCount<=readFrame || !Input.GetKeyDown(KeyCode.E))return;
         int nearby=Nearby();
         if(nearby>=0)Inspect((Station)nearby);
+        else if (!connection && NearEntrance() && progress.returnScene == CourtyardRegionLink.OrbitCourtyardScene)
+            ReturnToCourtyard();
     }
+
+    bool CanUseHall() => !connection || !connection.IsContinuous || connection.ContainsHallPosition(transform.position);
 
     int Nearby()
     {
@@ -192,11 +217,12 @@ public sealed class CourtyardLibraryArrival : MonoBehaviour
     {
         progress.hp=Mathf.Max(1,health.Health);
         progress.fieldNotes=FieldNotesJournal.Ensure().ExportRecords();
-        progress.Write();
+        if (!architecturalPreview && (!connection || connection.CanWriteRun)) progress.Write();
     }
 
     public bool ReturnToCourtyard()
     {
+        if (architecturalPreview || connection) return false;
         string courtyard = progress.returnScene == CourtyardRegionLink.OrbitCourtyardScene
             ? CourtyardRegionLink.OrbitCourtyardScene : CourtyardRegionLink.DeliveryScene;
         if(!Application.CanStreamedLevelBeLoaded(courtyard))return false;
@@ -210,7 +236,7 @@ public sealed class CourtyardLibraryArrival : MonoBehaviour
 
     void OnGUI()
     {
-        if(progress==null || FieldNotesJournal.BlocksInput)return;
+        if(progress==null || FieldNotesJournal.BlocksInput || !CanUseHall())return;
         var style=StoryUi.Text(Screen.width<1000?17:22,false,true);
         style.font=CourtyardText.Chinese ? CourtyardText.ChineseFont : defaultFont;
         var r=new Rect(24,24,Mathf.Min(Screen.width-48,680),88);
@@ -230,7 +256,10 @@ public sealed class CourtyardLibraryArrival : MonoBehaviour
         }
         int nearby=Nearby();
         string key=nearby>=0 ? T("E  Inspect","E  调查") : "";
-        if(NearEntrance())key+="     "+T("Esc  Return to the courtyard","Esc  返回庭院");
+        if (!architecturalPreview && NearEntrance())
+            key += progress.returnScene == CourtyardRegionLink.OrbitCourtyardScene && nearby < 0
+                ? T("E — Return to the courtyard", "E — 返回庭院")
+                : T("     Esc  Return to the courtyard", "     Esc  返回庭院");
         GUI.Label(new Rect(28,Screen.height-46,Mathf.Min(Screen.width-56,680),34),key,style);
     }
 }

@@ -15,7 +15,10 @@ public class DemoCamera : MonoBehaviour
     const float MinDistance = 3.2f;
     const float CameraRadius = .24f;
     readonly RaycastHit[] obstacles = new RaycastHit[32];
-    float yaw, pitch, distance, boom;
+    float yaw, pitch, distance, boom, hallDistance;
+    CourtyardLibraryConnection libraryConnection;
+    Transform libraryCameraTarget;
+    public float LibraryPullback => hallDistance;
     bool initialized, captured, pointerInside;
     Vector2 lastPointer;
 
@@ -23,6 +26,16 @@ public class DemoCamera : MonoBehaviour
 
     public bool OrbitInputBlocked => CourtyardPresentation.BlocksInput || PrologueNarrative.BlocksInput ||
         EvidenceInspection.IsOpen || Time.frameCount <= EvidenceInspection.BlockWorldInputThroughFrame;
+
+    public Vector2 ConnectionView => new Vector2(yaw, pitch);
+
+    public void RestoreConnectionView(float heading, float elevation, bool capture)
+    {
+        ResetOrbit();
+        yaw = heading;
+        pitch = elevation;
+        captured = capture;
+    }
 
     public void ResetOrbit()
     {
@@ -39,7 +52,7 @@ public class DemoCamera : MonoBehaviour
         rotation = Quaternion.Euler(pitch, yaw, 0f);
         Vector3 pivot = target.position + Vector3.up * shoulder.y;
         Vector3 frame = Quaternion.Euler(0f, yaw, 0f) * new Vector3(shoulder.x, 0f, shoulder.z);
-        Vector3 travel = frame - rotation * Vector3.forward * distance;
+        Vector3 travel = frame - rotation * Vector3.forward * Mathf.Min(maxDistance, distance + hallDistance);
         Vector3 direction = travel.normalized;
         float limit = travel.magnitude;
         int count = Physics.SphereCastNonAlloc(pivot, CameraRadius, direction, obstacles, limit,
@@ -68,6 +81,13 @@ public class DemoCamera : MonoBehaviour
         if (!initialized) ResetOrbit();
         UpdateMouseLook();
         if (DemoPauseMenu.IsOpen) return;
+        if (libraryCameraTarget != target)
+        {
+            libraryCameraTarget = target;
+            libraryConnection = target.TryGetComponent(out CourtyardChapter chapter) ? chapter.libraryConnection : null;
+        }
+        float pullback = libraryConnection && libraryConnection.ContainsHallPosition(target.position) ? 2.2f : 0f;
+        hallDistance = Mathf.MoveTowards(hallDistance, pullback, Time.unscaledDeltaTime * 3.5f);
         GetOrbitPose(out Vector3 position, out Quaternion rotation);
         transform.SetPositionAndRotation(position, rotation);
     }

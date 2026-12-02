@@ -10,20 +10,26 @@ public static class CourtyardText
         Font.CreateDynamicFontFromOSFont(new[] {"PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC"}, 28));
     public static bool Chinese => PlayerPrefs.GetInt("Room01.Chinese") != 0;
     public static string Get(string english, string chinese) => Chinese ? chinese : english;
-    public static string Silver => Get("Three fresh cuts bite into the stone. The spacing matches Elias's silver blade. He fought here, but there is no body.",
-        "石面上有三道新划痕，间距与埃利亚斯的银刃吻合。他在这里打过一场，附近却没有尸体。");
-    public static string Runes => Get("Dark-red lines cross one another beside the cuts. A separate line repeats on the library threshold. I cannot read the script.",
-        "数道暗红线条在划痕旁交错。另一条同样的刻线出现在图书馆门槛上。我读不懂这种文字。");
+    public static string Silver => Get("Three fresh cuts bite into the stone. The spacing matches Elias's silver blade. Elias fought here.",
+        "石面上有三道新划痕，间距与埃利亚斯的银刃吻合。埃利亚斯在这里交过手。");
+    public static string Runes => Get("Dark-red lines run across the stone beside the cuts. The grooves are still stained.",
+        "暗红线条与划痕相邻，凹槽里还留着颜色。");
     public static string Warning => Get("If you reach this place, do not trust everything you see. — Elias Voss",
         "如果你走到了这里，别轻信眼前所见。——埃利亚斯·沃斯");
-    public static string Conclusion => Get("Elias's trail reaches the library. His warning gives me reason to investigate further, with caution.",
-        "埃利亚斯的踪迹延伸到了图书馆。他留下了警告，我需要谨慎地进去调查。");
+    public static string Tally => Get("A village token hangs from one wrist. A numbered tag is tied to each belt.\n\nThree bodies. Tags retained. Register returned to the Library.",
+        "一只手腕上还系着村里的木牌。每个人的腰带上都系着编号牌。\n\n三具遗体。保留身份牌。登记簿已送回图书馆。");
+    public static string TrailMark => Get("Elias cut his trail mark into the stone. It points toward the east bridge.",
+        "埃利亚斯把猎人刻记刻在石上，方向朝向东桥。");
+    public static string EarlierConclusion => Get("Elias left a warning. His trail leads to the library.",
+        "埃利亚斯留下了警告。他的踪迹通往图书馆。");
+    public static string Conclusion => Get("The register went to the library. Elias marked the east bridge. I'll follow his trail across.",
+        "登记簿送去了图书馆。埃利亚斯标出了东桥。我沿他的刻记过桥。");
 }
 
 [DefaultExecutionOrder(-20)]
 public sealed class CourtyardPresentation : MonoBehaviour
 {
-    enum Panel { None, Intro, Evidence, Runes, Warning, Complete }
+    enum Panel { None, Intro, Evidence, Runes, Tally, Warning, Complete }
     static CourtyardPresentation active;
     static int releasedFrame = -1;
     public static bool BlocksInput => DemoPauseMenu.BlocksInput || (active && active.panel != Panel.None) || Time.frameCount <= releasedFrame;
@@ -49,7 +55,7 @@ public sealed class CourtyardPresentation : MonoBehaviour
         movement = GetComponent<DemoMovement>();
         effects = gameObject.AddComponent<CourtyardEffects>();
         effects.Initialize(owner);
-        gameObject.AddComponent<CourtyardGuard>().Initialize(owner,effects);
+        if (!owner.StoryOnly) gameObject.AddComponent<CourtyardGuard>().Initialize(owner,effects);
         BuildCanvas();
         if (!chapter.State.courtyardIntroSeen) StartCoroutine(Intro());
     }
@@ -143,7 +149,8 @@ public sealed class CourtyardPresentation : MonoBehaviour
             PlayerPrefs.SetInt("Room01.ReduceMotion",1-PlayerPrefs.GetInt("Room01.ReduceMotion"));
             Notify("F10  Camera motion preference saved","F10  镜头动态设置已保存",2);
         }
-        canvas.enabled = !FieldNotesJournal.IsOpen;
+        canvas.enabled = !FieldNotesJournal.IsOpen &&
+            (!chapter.libraryConnection || !chapter.libraryConnection.ContainsHallPosition(transform.position));
         if (!canvas.enabled) return;
         var state = chapter.State;
         var health = chapter.PlayerHealth;
@@ -155,12 +162,20 @@ public sealed class CourtyardPresentation : MonoBehaviour
         hp.text = T("HUMAN     HP ", "人类形态     生命 ") + health.Health + " / " + health.maxHealth;
         healthFill.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,360f * health.Health / health.maxHealth);
         target.text = !state.cleared ? T("Clear the courtyard", "清理庭院") : !state.evidence ? T("Investigate the silver marks","调查银痕") :
-            !state.inscription ? T("Climb to the mausoleum and read the warning","登上陵墓平台，阅读导师警告") : !state.courtyardConclusion ?
-            T("Review the evidence","根据线索推理") : T("Enter the library","进入图书馆");
+            chapter.LibraryOpen ? T("Cross the east bridge and enter the library", "过东桥进入图书馆") :
+            chapter.UsesThreeClues && !state.tally ? T("Inspect the bodies in the upper arcade", "查看楼上拱廊内的遗体") :
+            !state.inscription ? T("Read the warning at the top of the mausoleum", "到陵墓顶层阅读警告") :
+            T("J — Review the clues in Field Notes", "按 J 在调查日志里确认线索");
         compass.text = Direction();
         prompt.text = health.IsDead ? T("Defeated  ·  R  Retry checkpoint", "战败  ·  R  从检查点重试") : Time.unscaledTime < noticeUntil ? T(noticeEn,noticeZh) :
-            chapter.Nearby && !chapter.CombatActive ? "E  " + InteractionLabel(chapter.Nearby.kind) :
-            (movement.UsesOrbitControls
+            chapter.Nearby && !chapter.CombatActive ?
+                (chapter.libraryConnection && chapter.libraryConnection.IsContinuous &&
+                    chapter.Nearby.kind == CourtyardInteraction.Kind.LibraryDoor && chapter.LibraryOpen
+                    ? (chapter.RequiresLibraryDoorInteraction ? T("E  Open library doors", "E  打开图书馆门")
+                        : T("Walk into the library","直接走进图书馆")) : "E  " + InteractionLabel(chapter.Nearby.kind)) :
+            (chapter.StoryOnly
+                ? T("WASD Move · J Field Notes · Esc Pause", "WASD 移动 · J 调查日志 · Esc 暂停")
+                : movement.UsesOrbitControls
                 ? (movement.MouseLookActive
                     ? T("Mouse Look · LMB Strike · RMB Guard · WASD Move · Space Dodge · Esc Pause", "鼠标 转镜头 · 左键 攻击 · 右键 格挡 · WASD 移动 · 空格 闪避 · Esc 暂停")
                     : T("Click or Tab to look · Esc Pause", "点击画面或按 Tab 转向 · Esc 暂停"))
@@ -169,9 +184,9 @@ public sealed class CourtyardPresentation : MonoBehaviour
             (chapter.HolyCooldown > 0 ? "   " + chapter.HolyCooldown.ToString("0.0") + " s" : "");
         DrawPanel();
         if (panel == Panel.Evidence && Next()) Open(Panel.Runes);
-        else if (panel == Panel.Runes && Next()) Close();
+        else if ((panel == Panel.Runes || panel == Panel.Tally) && Next()) Close();
         else if (panel == Panel.Warning) {
-            if (state.courtyardConclusion && Next()) Close();
+            if ((chapter.UsesThreeClues || state.courtyardConclusion) && Next()) Close();
             else if (Input.GetKeyDown(KeyCode.Alpha1)) Resolve(true);
             else if (Input.GetKeyDown(KeyCode.Alpha2)) Resolve(false);
         }
@@ -192,8 +207,9 @@ public sealed class CourtyardPresentation : MonoBehaviour
         switch (kind) {
             case CourtyardInteraction.Kind.Checkpoint: return T("Save checkpoint","保存检查点");
             case CourtyardInteraction.Kind.Evidence: return T("Examine silver marks and runes","查看银痕与符文");
+            case CourtyardInteraction.Kind.Tally: return T("Inspect the bodies and tally", "检视遗体与登记牌");
             case CourtyardInteraction.Kind.Inscription: return T("Read the inscription","阅读铭文");
-            case CourtyardInteraction.Kind.LibraryDoor: return T("Enter the library","进入图书馆");
+            case CourtyardInteraction.Kind.LibraryDoor: return chapter.LibraryOpen ? T("Enter the library","进入图书馆") : T("Check the library door", "查看图书馆门");
             default: return T("Return to the village","返回村落");
         }
     }
@@ -246,7 +262,9 @@ public sealed class CourtyardPresentation : MonoBehaviour
         Close();
         chapter.State.courtyardIntroSeen = true;
         chapter.Save();
-        if (movement.UsesOrbitControls)
+        if (chapter.StoryOnly)
+            Notify("Follow the path to the chapel.", "沿石路前往礼拜堂。");
+        else if (movement.UsesOrbitControls)
             Notify("Left click to swing. Face the enemy with the camera or movement. Space dodges.",
                 "左键挥击。用视角或移动朝向敌人。空格闪避。", 10);
         else
@@ -262,6 +280,8 @@ public sealed class CourtyardPresentation : MonoBehaviour
         Open(Panel.Evidence);
     }
 
+    public void ReadTally() => Open(Panel.Tally);
+
     public void ReadWarning()
     {
         FieldNotesJournal.Ensure().Record("room01.warning");
@@ -276,7 +296,7 @@ public sealed class CourtyardPresentation : MonoBehaviour
 
     public bool Resolve(bool followTrail)
     {
-        if (panel != Panel.Warning || !chapter.State.inscription || !chapter.State.evidence) return false;
+        if (chapter.UsesThreeClues || panel != Panel.Warning || !chapter.State.inscription || !chapter.State.evidence) return false;
         wrong = !followTrail;
         if (!followTrail) return false;
         chapter.ConfirmInvestigation();
@@ -323,10 +343,19 @@ public sealed class CourtyardPresentation : MonoBehaviour
                 title.text = T("Dark-red runes","暗红符文");
                 body.text = CourtyardText.Runes;
                 break;
+            case Panel.Tally:
+                title.text = T("The bodies and the tally", "遗体与登记牌");
+                body.text = CourtyardText.Tally;
+                break;
             case Panel.Warning:
                 title.text = T("Elias's warning","埃利亚斯的警告");
-                body.text = CourtyardText.Warning + "\n\n" + (chapter.State.courtyardConclusion ? CourtyardText.Conclusion : wrong ?
-                    T("The trail reaches this door. The cuts and runes give me no evidence that Elias left through the west gate.","线索一直延伸到这扇门。划痕和符文都无法证明埃利亚斯从西门离开。") :
+                if (chapter.UsesThreeClues)
+                {
+                    body.text = CourtyardText.Warning + "\n\n" + CourtyardText.TrailMark;
+                    break;
+                }
+                body.text = CourtyardText.Warning + "\n\n" + (chapter.State.courtyardConclusion ? CourtyardText.EarlierConclusion : wrong ?
+                    T("Elias left a warning. The library is ahead.","埃利亚斯留下了警告。图书馆就在前方。") :
                     T("Where should I look for Elias next?","接下来该去哪里找埃利亚斯？"));
                 if (!chapter.State.courtyardConclusion) {
                     keys.text = T("1 / 2  Choose     Esc  Close     F8  中文","1／2  选择     Esc  关闭     F8  English");
@@ -336,7 +365,9 @@ public sealed class CourtyardPresentation : MonoBehaviour
                 break;
             case Panel.Complete:
                 title.text = T("Courtyard complete","庭院调查完成");
-                body.text = T("Encounters cleared  2 / 2\nEvidence recorded  3 / 3\nNext  The Library","战斗遭遇  2 / 2\n调查记录  3 / 3\n下一站  图书馆");
+                body.text = chapter.StoryOnly
+                    ? T("Three clues recorded.\nNext  The Library","已记录三处线索。\n下一站  图书馆")
+                    : T("Encounters cleared  2 / 2\nEvidence recorded  3 / 3\nNext  The Library","战斗遭遇  2 / 2\n调查记录  3 / 3\n下一站  图书馆");
                 keys.text = T("Enter  Continue","回车  继续");
                 break;
         }
