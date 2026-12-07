@@ -12,7 +12,7 @@ public partial class ThroneRoomPresentation
     Vector3 footworkRoot, footworkVelocity;
     float stepStarted, stepDuration;
     bool feetPlanted;
-    int steppingFoot;
+    int steppingFoot, dodgeLeadSide;
     Vector3 dodgeStartLeft, dodgeStartRight, dodgeFootDirection;
     Quaternion leftRestRotation, rightRestRotation;
     bool animatedFootingCached;
@@ -88,11 +88,8 @@ public partial class ThroneRoomPresentation
         {
             // Carry the feet through the hop instead of solving toward old world-space footprints.
             float travel = (Time.time - dodgeStarted) / Mathf.Max(0.01f, dodgePoseDuration - 0.14f);
-            int lead = Mathf.Abs(dodgeLocalDirection.x) > 0.35f
-                ? (dodgeLocalDirection.x > 0f ? 1 : -1)
-                : (dodgeLocalDirection.z > 0f ? 1 : -1);
-            PoseDodgeFoot(ref leftPlant, -1, lead, travel, leftLeg, leftShin, leftFoot);
-            PoseDodgeFoot(ref rightPlant, 1, lead, travel, rightLeg, rightShin, rightFoot);
+            PoseDodgeFoot(ref leftPlant, -1, dodgeLeadSide, travel, leftLeg, leftShin, leftFoot);
+            PoseDodgeFoot(ref rightPlant, 1, dodgeLeadSide, travel, rightLeg, rightShin, rightFoot);
             steppingFoot = 0;
             return;
         }

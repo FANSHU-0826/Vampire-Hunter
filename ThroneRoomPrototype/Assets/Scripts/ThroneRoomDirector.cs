@@ -373,7 +373,7 @@ public partial class ThroneRoomDirector : MonoBehaviour
         if (showControls && !InteractionLocksPlayer)
         {
             Panel(new Rect(24, height - 154, 500, 114), 0.88f);
-            GUI.Label(new Rect(42, height - 143, 466, 94), "WASD · Move / Strafe     J · Melee / Chain     F · Deflect\nK · Silver Bolt     Space · Dodge     Shift · Jump / J in air\nTab · Lock     RMB drag · Camera     Wheel · Zoom\nQ / R · Blood skills     E · Interact", small);
+            GUI.Label(new Rect(42, height - 143, 466, 94), "WASD · Move     J · Melee / Chain     F · Deflect\nK · Silver Bolt     Space · Dodge     Shift · Jump / J in air\nTab · Camera lock     RMB drag · Camera     Wheel · Zoom\nQ / R · Blood skills     E · Interact", small);
         }
         GUI.matrix = oldMatrix;
         if (duel) DrawCombatPrompts(scale);

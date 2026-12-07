@@ -11,7 +11,7 @@ If you cloned the team repository, run `git lfs pull --include="ThroneRoomProtot
 ## Controls
 
 - WASD: move; also takes control from click movement
-- During the duel, W/S advance/retreat and A/D strafe around the locked mentor; the hunter keeps facing him
+- During the duel, WASD remains camera-relative and the hunter turns into the direction of movement; target lock guides strikes and deflections
 - Tab: toggle boss lock; right mouse drag (or Alt + left drag): orbit the camera; wheel: adjust exploration distance
 - Left click floor or carpet: move to the clicked point
 - Left click the mentor: lock on and approach; attacks use J / K

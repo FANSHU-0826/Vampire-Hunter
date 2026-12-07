@@ -492,7 +492,10 @@ public partial class ThroneRoomPresentation : MonoBehaviour
         dodgeStartRight = rightFoot != null ? rightFoot.position : StancePosition(1);
         leadFootLanded = false;
         dodgeStarted=Time.time;dodgePoseDuration=travelDuration+0.14f;
-        dodgeLocalDirection=transform.InverseTransformDirection(direction);
+        dodgeLocalDirection = transform.InverseTransformDirection(dodgeFootDirection);
+        dodgeLeadSide = Mathf.Abs(dodgeLocalDirection.x) > 0.35f
+            ? (dodgeLocalDirection.x > 0f ? 1 : -1)
+            : (dodgeLocalDirection.z > 0f ? 1 : -1);
     }
 
     void PoseHitReaction()
@@ -544,6 +547,7 @@ public partial class ThroneRoomPresentation : MonoBehaviour
     {
         float t=(Time.time-dodgeStarted)/dodgePoseDuration;
         if(t<0 || t>=1)return;
+        dodgeLocalDirection = transform.InverseTransformDirection(dodgeFootDirection);
         float crouch=Mathf.Sin(t*Mathf.PI);
         float travel = (Time.time - dodgeStarted) / Mathf.Max(0.01f, dodgePoseDuration - 0.14f);
         float push = Mathf.Sin(Mathf.PI * Mathf.Clamp01(travel / 0.35f));

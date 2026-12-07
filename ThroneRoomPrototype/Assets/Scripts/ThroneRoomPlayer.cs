@@ -39,8 +39,11 @@ public class ThroneRoomPlayer : MonoBehaviour
     int counterEffectsLeft;
     Vector3 previousManual, manualVelocity;
     Vector3 facing = Vector3.forward;
-    Quaternion attackTurnStart, attackTurnTarget;
-    float attackTurnTime;
+    const float DeflectArc = 75f;
+    const float MeleeArc = 80f;
+    Quaternion actionTurnStart, actionTurnTarget;
+    float actionTurnStarted, actionTurnDuration;
+    bool actionTurnUsesRealTime;
     int turningSequence = -1;
     int touchTapFingerId = -1;
     Vector2 touchTapStart;
@@ -157,22 +160,7 @@ public class ThroneRoomPlayer : MonoBehaviour
             }
         }
 
-        if(duelCamera!=null&&duelCamera.IsLocked&&boss!=null)
-        {
-            Vector3 toward=boss.transform.position-transform.position;toward.y=0;
-            if(toward.sqrMagnitude>0.01f)facing=toward.normalized;
-        }
-        if (turningSequence == attackSequence)
-        {
-            float turn = Mathf.SmoothStep(0f, 1f, (Time.time - attackTurnTime) / 0.14f);
-            transform.rotation = Quaternion.Slerp(attackTurnStart, attackTurnTarget, turn);
-            if (turn >= 1f) turningSequence = -1;
-        }
-        else if (facing.sqrMagnitude > 0.01f && dodgeTimer<=0 && (presentationPose==null || !presentationPose.IsAttacking))
-        {
-            Quaternion target = Quaternion.LookRotation(facing, Vector3.up);
-            transform.rotation = Quaternion.Slerp(transform.rotation, target, 13f * dt);
-        }
+        UpdateFacing(dt);
 
         bool cameraOrbitModifier = Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
         bool touchActive = Input.touchCount > 0;
@@ -206,6 +194,44 @@ public class ThroneRoomPlayer : MonoBehaviour
     }
 
     ThroneRoomBoss lockedTarget;
+
+    bool HasTargetFocus => boss != null && (lockedTarget == boss ||
+        (duelCamera != null && duelCamera.LockedTarget == boss.transform));
+
+    Vector3 OpponentOffset => boss != null && boss.CombatActive && boss.IsAlive
+        ? Vector3.ProjectOnPlane(boss.transform.position - transform.position, Vector3.up)
+        : Vector3.zero;
+
+    void UpdateFacing(float dt)
+    {
+        if (turningSequence == attackSequence)
+        {
+            float now = actionTurnUsesRealTime ? Time.unscaledTime : Time.time;
+            float weight = Mathf.SmoothStep(0f, 1f, (now - actionTurnStarted) / actionTurnDuration);
+            transform.rotation = Quaternion.Slerp(actionTurnStart, actionTurnTarget, weight);
+            if (weight >= 1f) turningSequence = -1;
+            return;
+        }
+
+        if (dodgeTimer > 0f || facing.sqrMagnitude < 0.01f || (presentationPose != null &&
+            (presentationPose.IsAttacking || presentationPose.IsGuarding ||
+             presentationPose.IsDodging || presentationPose.IsReacting))) return;
+
+        Quaternion target = Quaternion.LookRotation(facing);
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, target, 780f * dt);
+    }
+
+    void TurnForAction(Vector3 direction, float duration, bool useRealTime = false)
+    {
+        if (direction.sqrMagnitude < 0.01f) return;
+        facing = direction.normalized;
+        turningSequence = attackSequence;
+        actionTurnStart = transform.rotation;
+        actionTurnTarget = Quaternion.LookRotation(facing);
+        actionTurnDuration = duration;
+        actionTurnUsesRealTime = useRealTime;
+        actionTurnStarted = useRealTime ? Time.unscaledTime : Time.time;
+    }
 
     void MoveManually(Vector3 input)
     {
@@ -322,10 +348,13 @@ public class ThroneRoomPlayer : MonoBehaviour
     {
         Vector3 input=CameraRelative(new Vector3(Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical")));
         Vector3 fallback=boss!=null&&boss.CombatActive?(transform.position-boss.transform.position):facing;
-        DodgeInDirection(input.sqrMagnitude>0.01f?input:fallback);
+        if (input.sqrMagnitude > 0.01f) DodgeInDirection(input);
+        else BeginDodge(fallback, false);
     }
 
-    void DodgeInDirection(Vector3 direction)
+    void DodgeInDirection(Vector3 direction) => BeginDodge(direction, true);
+
+    void BeginDodge(Vector3 direction, bool turnIntoRoll)
     {
         if ((presentationPose != null && presentationPose.InLeap) || health<=0 || dodgeCooldown>0f || (director!=null&&director.InteractionLocksPlayer)) return;
         hitRecoilStarted = -10f;
@@ -340,7 +369,8 @@ public class ThroneRoomPlayer : MonoBehaviour
         dodgeTimer = dodgeDuration;
         dodgeCooldown = dodgeDuration+0.24f;
         invulnerableTimer = 0.34f;
-        if(pose!=null)pose.PlayDodge(dodgeDirection,dodgeDuration);
+        if (pose != null) pose.PlayDodge(dodgeDirection, dodgeDuration);
+        if (turnIntoRoll) TurnForAction(dodgeDirection, dodgeDuration * 0.62f);
     }
 
     public const int BloodDashCost = 20;
@@ -391,12 +421,19 @@ public class ThroneRoomPlayer : MonoBehaviour
     public bool CanParry => (presentationPose == null || !presentationPose.InLeap) && CanStartAttack() && Time.time >= nextParry && boss != null && boss.CombatActive && boss.IsAlive;
     public bool ParryRaised => Time.time < parryUntil;
 
+    public bool CanFaceToDeflect(Transform attacker)
+    {
+        Vector3 toward = Vector3.ProjectOnPlane(attacker.position - transform.position, Vector3.up);
+        return (HasTargetFocus && attacker == boss.transform) || Vector3.Angle(transform.forward, toward) <= DeflectArc;
+    }
+
     void StartParry()
     {
         if (!CanParry) return;
         parryUntil = Time.time + 0.22f;
         nextParry = Time.time + 0.65f;
         attackCooldown = 0.34f;
+        if (HasTargetFocus) TurnForAction(OpponentOffset, 0.11f, useRealTime: true);
         if (presentationPose != null) presentationPose.PrepareGuard(0.34f);
     }
 
@@ -404,7 +441,7 @@ public class ThroneRoomPlayer : MonoBehaviour
     {
         if (Time.time >= parryUntil || IsDodging || health <= 0) return false;
         Vector3 toward = Vector3.ProjectOnPlane(attacker.position - transform.position,Vector3.up);
-        if (Vector3.Angle(transform.forward,toward) > 75f) return false;
+        if (Vector3.Angle(transform.forward, toward) > DeflectArc) return false;
         parryUntil = -1f;
         attackCooldown = 0.08f;
         counterEffectsUntil = Time.time + 1.5f;
@@ -430,18 +467,12 @@ public class ThroneRoomPlayer : MonoBehaviour
             (director==null || (director.stage!=ThroneRoomDirector.ChapterStage.FinalDialogue && !director.IsEnding));
     }
 
-    void AimAttack()
+    Vector3 AimAttack()
     {
-        if(boss!=null && boss.CombatActive && boss.IsAlive)
-        {
-            facing=boss.transform.position-transform.position;
-            facing.y=0f;
-            if(facing.sqrMagnitude>0.01f)facing.Normalize();
-        }
-        turningSequence = attackSequence;
-        attackTurnStart = transform.rotation;
-        attackTurnTarget = facing.sqrMagnitude > 0.01f ? Quaternion.LookRotation(facing) : transform.rotation;
-        attackTurnTime = Time.time;
+        Vector3 target = HasTargetFocus ? OpponentOffset : Vector3.zero;
+        Vector3 heading = target.sqrMagnitude > 0.01f ? target.normalized : facing;
+        TurnForAction(heading, 0.14f);
+        return heading;
     }
 
     void MeleeAttack()
@@ -457,38 +488,39 @@ public class ThroneRoomPlayer : MonoBehaviour
         attackCooldown=ThroneRoomPresentation.MeleeDuration+0.02f;
         int sequence=++attackSequence;
         lastMeleeSequence = sequence;
-        AimAttack();
+        Vector3 heading = AimAttack();
         bool counter = counterEffectsLeft > 0 && Time.time < counterEffectsUntil;
         if (counter) counterEffectsLeft--;
         if (presentationPose != null) presentationPose.PlayHunterAttack(blood: UsesBloodPact, counter: counter);
-        if(boss!=null && HorizontalDistance(transform.position,boss.transform.position)<=attackRange+0.25f)
-            boss.PrepareMeleeGuard(ThroneRoomPresentation.MeleeContact);
-        StartCoroutine(ResolveMeleeStrike(sequence, counter));
-    }
-
-    System.Collections.IEnumerator ResolveMeleeStrike(int sequence, bool counter)
-    {
-        float started = Time.time;
-        Vector3 toward = boss != null && boss.CombatActive && boss.IsAlive
-            ? Vector3.ProjectOnPlane(boss.transform.position - transform.position, Vector3.up)
-            : Vector3.zero;
+        Vector3 toward = OpponentOffset;
         float distance = toward.magnitude;
-        Vector3 step = distance <= attackRange + 0.15f
+        bool aimingAtMentor = distance > 0.01f && Vector3.Angle(heading, toward) <= MeleeArc;
+        if (aimingAtMentor && distance <= attackRange + 0.25f)
+            boss.PrepareMeleeGuard(ThroneRoomPresentation.MeleeContact);
+        Vector3 step = aimingAtMentor && distance <= attackRange + 0.15f
             ? toward.normalized * Mathf.Clamp(distance - 1.18f, 0f, 0.36f)
             : Vector3.zero;
+        float turnAngle = Vector3.Angle(transform.forward, heading);
+        float stepStart = Mathf.Lerp(0.055f, 0.115f, Mathf.InverseLerp(35f, 160f, turnAngle));
+        StartCoroutine(ResolveMeleeStrike(sequence, counter, step, stepStart));
+    }
+
+    System.Collections.IEnumerator ResolveMeleeStrike(int sequence, bool counter, Vector3 step, float stepStart)
+    {
+        float started = Time.time;
         float advanced = 0f;
         do
         {
             yield return null;
             if (sequence != attackSequence || health <= 0) yield break;
-            float eased = Mathf.SmoothStep(0f, 1f, (Time.time - started - 0.055f) / 0.16f);
+            float eased = Mathf.SmoothStep(0f, 1f, (Time.time - started - stepStart) / (0.215f - stepStart));
             if (step.sqrMagnitude > 0f && eased > advanced)
                 controller.Move(step * (eased - advanced));
             advanced = eased;
         } while (Time.time - started < ThroneRoomPresentation.MeleeContact);
         if(sequence!=attackSequence||health<=0||boss==null||!boss.IsAlive||!boss.CombatActive)yield break;
         Vector3 delta=boss.transform.position-transform.position;delta.y=0f;
-        if(delta.magnitude>attackRange+0.15f || Vector3.Angle(transform.forward,delta)>80f)yield break;
+        if(delta.magnitude>attackRange+0.15f || Vector3.Angle(transform.forward,delta)>MeleeArc)yield break;
         Vector3 contact = boss.transform.position + Vector3.up * 1.15f - delta.normalized * 0.38f;
         ThroneRoomPresentation defender = boss.GetComponent<ThroneRoomPresentation>();
         bool silverCounter = counter && director != null && director.StanceChosen && !UsesBloodPact;
@@ -518,20 +550,22 @@ public class ThroneRoomPlayer : MonoBehaviour
         attackCooldown=0.56f;
         rangedCooldown=0.82f;
         int sequence=++attackSequence;
-        AimAttack();
-        ThroneRoomPresentation presentation=GetComponent<ThroneRoomPresentation>();
-        if(presentation!=null)presentation.PlayRangedAttack();
-        StartCoroutine(ReleaseSilverBolt(sequence));
+        Vector3 heading = AimAttack();
+        Vector3 toward = OpponentOffset;
+        bool assist = toward.sqrMagnitude > 0.01f && (HasTargetFocus || Vector3.Angle(heading, toward) <= 9f);
+        if (presentationPose != null) presentationPose.PlayRangedAttack();
+        StartCoroutine(ReleaseSilverBolt(sequence, assist ? boss : null));
     }
 
-    System.Collections.IEnumerator ReleaseSilverBolt(int sequence)
+    System.Collections.IEnumerator ReleaseSilverBolt(int sequence, ThroneRoomBoss aimedTarget)
     {
         yield return new WaitForSeconds(ThroneRoomPresentation.RangedContact);
         if(sequence!=attackSequence||health<=0)yield break;
         Vector3 start=transform.position+Vector3.up*1.3f+transform.forward*0.55f+transform.right*0.2f;
-        Vector3 end=boss!=null&&boss.CombatActive&&boss.IsAlive?boss.transform.position+Vector3.up*1.15f:start+transform.forward*18f;
-        GameObject bolt=new GameObject("Silver Hunter Bolt");
-        bolt.AddComponent<ThroneRoomSilverBolt>().Launch(start,end,boss,director,10f);
+        Vector3 end = aimedTarget != null && aimedTarget.CombatActive && aimedTarget.IsAlive
+            ? aimedTarget.transform.position + Vector3.up * 1.15f : start + transform.forward * 18f;
+        GameObject bolt = new GameObject("Silver Hunter Bolt");
+        bolt.AddComponent<ThroneRoomSilverBolt>().Launch(start, end, aimedTarget, director, 10f);
     }
 
     public void TakeDamage(int amount)

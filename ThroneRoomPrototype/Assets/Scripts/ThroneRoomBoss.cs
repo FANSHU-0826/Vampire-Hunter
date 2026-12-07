@@ -395,8 +395,7 @@ public class ThroneRoomBoss : MonoBehaviour
         bool shown = false;
         while (Time.time < contact && isActiveAndEnabled && combatActive && IsAlive && player != null)
         {
-            Vector3 incoming = Vector3.ProjectOnPlane(transform.position - player.transform.position,Vector3.up);
-            bool inRange = PlayerInMeleeReach(reach, arc) && Vector3.Angle(player.transform.forward,incoming) <= 75f;
+            bool inRange = PlayerInMeleeReach(reach, arc) && player.CanFaceToDeflect(transform);
             if (!shown && inRange && player.CanParry && !player.IsInvulnerable && Time.timeScale > 0f)
             {
                 shown = true;
