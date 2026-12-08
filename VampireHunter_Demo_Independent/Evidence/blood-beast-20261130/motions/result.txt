@@ -1,4 +1,0 @@
-Blood Beast runtime / 2026-11-30T19:07:49.0864900+08:00
-Unity 2022.3.62f3 macOS Metal
-PASS Complete motion montage rendered in actual Play Mode
-RESULT passed=1 failed=0

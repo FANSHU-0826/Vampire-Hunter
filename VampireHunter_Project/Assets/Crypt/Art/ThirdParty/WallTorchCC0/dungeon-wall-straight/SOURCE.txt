@@ -1,0 +1,6 @@
+Dungeon Wall Straight
+https://tevy.dev/models/dungeon-wall-straight
+License: CC0-1.0
+Original SHA-256: 061babb17b35d2ddedcfe7d0a9d5dcd3295f18429e193c4834a116b9fdec280a
+Subset: all nodes
+Converted offline from archived GLB; no external code or runtime downloads.

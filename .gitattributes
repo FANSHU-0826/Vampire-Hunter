@@ -24,31 +24,41 @@
 *.mp4 filter=lfs diff=lfs merge=lfs -text
 *.ttf filter=lfs diff=lfs merge=lfs -text
 *.otf filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Assets/Demo/Characters/MidnightGunslinger/GunslingerMesh.asset" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Assets/Demo/Scenes/PrologueSettlement.unity" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Assets/Demo/Scenes/PrologueSettlement_Hunter.unity" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Assets/Demo/Scenes/PrologueSettlement_HunterTorch.unity" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Assets/Demo/Scenes/PrologueSettlement_HunterTrails.unity" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Assets/Demo/Scenes/PrologueSettlement_TerracedInteriors.unity" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Assets/Forst/Conifers [BOTD]/Sources/Textures/BODT Conifer Bark Array [Normal] [AO] [Specular].asset" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Evidence/BeforeFogMigration_20261029/PrologueSettlement.unity" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Evidence/BeforeSettlementAtmosphere_20261029-120245/Assets/Demo/Scenes/PrologueSettlement.unity" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Evidence/BeforeStripeFix_20261029-122534/Assets/Demo/Scenes/PrologueSettlement.unity" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Evidence/trail-clue-marker-20261030/scene-before.unity.txt" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Evidence/villager-candidate-20261030/scene-before.unity.txt" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Evidence/villager-gesture-20261030/scene-before.unity.txt" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Demo/Characters/MidnightGunslinger/GunslingerMesh.asset" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Demo/Scenes/PrologueSettlement.unity" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Demo/Scenes/PrologueSettlement_Hunter.unity" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Demo/Scenes/PrologueSettlement_HunterTorch.unity" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Demo/Scenes/PrologueSettlement_HunterTrails.unity" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Demo/Scenes/PrologueSettlement_TerracedInteriors.unity" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Forst/Conifers [BOTD]/Sources/Textures/BODT Conifer Bark Array [Normal] [AO] [Specular].asset" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Evidence/BeforeFogMigration_20261029/PrologueSettlement.unity" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Evidence/BeforeSettlementAtmosphere_20261029-120245/Assets/Demo/Scenes/PrologueSettlement.unity" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Evidence/BeforeStripeFix_20261029-122534/Assets/Demo/Scenes/PrologueSettlement.unity" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Evidence/trail-clue-marker-20261030/scene-before.unity.txt" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Evidence/villager-candidate-20261030/scene-before.unity.txt" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Evidence/villager-gesture-20261030/scene-before.unity.txt" filter=lfs diff=lfs merge=lfs -text
 
 # New integration restore snapshots use the same LFS policy as earlier scenes.
-"VampireHunter_Demo_Independent/Evidence/**/scene-before.unity.txt" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Evidence/**/scene-before.unity.txt" filter=lfs diff=lfs merge=lfs -text
 
 *.gif filter=lfs diff=lfs merge=lfs -text
 "Archive/**/*.unity" filter=lfs diff=lfs merge=lfs -text
 "Validation/**/*.unity" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Assets/NewPunch/**/*.unity" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Evidence/zombie-integration-20261107/before/*.unity" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Assets/Shared/PlayerMotion/Examples/*.unity" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Assets/Shared/PlayerMotion/Examples/*_NavMesh.asset" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Assets/Chapters/**/*.unity" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Assets/Demo/Scenes/Prologue_CastleVista.unity" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Assets/Chapters/**/Courtyard_TombLeftSurface_0.asset" filter=lfs diff=lfs merge=lfs -text
-"VampireHunter_Demo_Independent/Assets/Chapters/**/ancient-ruin-c_Mesh.asset" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/NewPunch/**/*.unity" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Evidence/zombie-integration-20261107/before/*.unity" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Shared/PlayerMotion/Examples/*.unity" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Shared/PlayerMotion/Examples/*_NavMesh.asset" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Chapters/**/*.unity" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Demo/Scenes/Prologue_CastleVista.unity" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Chapters/**/Courtyard_TombLeftSurface_0.asset" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Chapters/**/ancient-ruin-c_Mesh.asset" filter=lfs diff=lfs merge=lfs -text
+
+# Formal desktop source
+*.glb filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Viking Village/Textures/wood_tiled_01_n.tif" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Viking Village/Textures/Buildings/build_building_01_a.tif" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Chapters/Courtyard/Scenes/Courtyard_TombLeftSurface_0.asset" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Chapters/Courtyard/ThirdParty/CourtyardRuins20261110/ancient-ruin-c/ancient-ruin-c_Mesh.asset" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Demo/Characters/HoodedRogueReview/ZombiePack/Ch10_nonPBR.fbx" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Demo/Environment/TerracedVillage/Texture_build_building_01_a.tif" filter=lfs diff=lfs merge=lfs -text
+"VampireHunter_Project/Assets/Demo/Environment/TerracedVillage/Texture_wood_tiled_01_n.tif" filter=lfs diff=lfs merge=lfs -text

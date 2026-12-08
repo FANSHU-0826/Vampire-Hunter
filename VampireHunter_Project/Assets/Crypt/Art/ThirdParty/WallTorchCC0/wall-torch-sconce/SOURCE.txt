@@ -1,0 +1,6 @@
+Wall Torch Sconce
+https://mint.gg/free-3d-models/wall-torch-sconce
+License: CC0-1.0
+Original SHA-256: 9fc8dcfef4fa1d557affee1a5d1a41181106b9ebb6eb421df573b92aac40e95a
+Subset: all nodes
+Converted offline from archived GLB; no external code or runtime downloads.

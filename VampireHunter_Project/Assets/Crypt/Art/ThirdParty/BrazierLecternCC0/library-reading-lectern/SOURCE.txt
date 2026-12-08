@@ -1,0 +1,6 @@
+Library Reading Lectern
+https://tevy.dev/models/library-reading-lectern
+License: CC0-1.0
+Original SHA-256: eb0d893d204f62b89fc9dbf458e65d8c1845dda1a55a6f30f1bbe48c661e1e2d
+Subset: all nodes
+Converted offline from archived GLB; no external code or runtime downloads.

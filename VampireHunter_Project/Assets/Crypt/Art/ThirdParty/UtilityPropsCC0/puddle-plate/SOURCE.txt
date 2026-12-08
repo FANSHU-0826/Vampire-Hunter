@@ -1,0 +1,6 @@
+Puddle Plate
+https://3dassets.dev/assets/izakaya-alley-and-ramen-shop-puddle-plate-467c25c5
+License: CC0-1.0
+Original SHA-256: e3a2ebdcfae27854245f4dcd548d8a6e089aaaa1ef42f498c7e025c963476436
+Subset: all nodes
+Converted offline from archived GLB; no external code or runtime downloads.

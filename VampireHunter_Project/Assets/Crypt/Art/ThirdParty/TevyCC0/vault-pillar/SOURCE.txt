@@ -1,0 +1,5 @@
+Stone Vault Pillar
+https://tevy.dev/models/vault-pillar
+License: CC0-1.0
+Original SHA-256: 22ba65b632b40ed8f41860baf995e0132aff4a2a54f5220d97e50b9f75134b88
+Converted offline from pinned v1 GLB; no external code or runtime downloads.

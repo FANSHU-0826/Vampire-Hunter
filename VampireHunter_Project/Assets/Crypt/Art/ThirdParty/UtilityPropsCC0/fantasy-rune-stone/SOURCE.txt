@@ -1,0 +1,6 @@
+Fantasy Rune Stone
+https://mint.gg/free-3d-models/fantasy-rune-stone
+License: CC0-1.0
+Original SHA-256: c18ffed07a455cb9ceb9f6c95d8d3bbd80e798d49bab60e9205aefd30553169c
+Subset: all nodes
+Converted offline from archived GLB; no external code or runtime downloads.

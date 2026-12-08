@@ -1,0 +1,6 @@
+Dungeon Oak Door
+https://tevy.dev/models/dungeon-oak-door
+License: CC0-1.0
+Original SHA-256: 80bd6e1ceffd33f366f6c1bd3fa737963b2458d291748e3b29f79cbc0ce1dc5f
+Subset: all nodes
+Converted offline from archived GLB; no external code or runtime downloads.

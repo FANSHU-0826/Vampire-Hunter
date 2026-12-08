@@ -1,0 +1,112 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f10c250cb47d214db3e5269126d74e6, type: 3}
+  m_Name: CryptAudioBank
+  m_EditorClassIdentifier: 
+  repositorySteps:
+  - {fileID: 8300000, guid: 42e65e088b3f4374e851b8dbd38f3df9, type: 3}
+  - {fileID: 8300000, guid: 8bc94ec6ed537e743b481638bdcd503d, type: 3}
+  - {fileID: 8300000, guid: 5a9383dda6cabc047b7a297602e93eb4, type: 3}
+  - {fileID: 8300000, guid: e9714160ce34f2b4ab63ff8c27bd68e1, type: 3}
+  repositoryLanding: {fileID: 8300000, guid: 3b09d59f4499d45428baa7a21e954296, type: 3}
+  ambience: {fileID: 8300000, guid: 643e0126c2e2c3b43b4bde9340a3b7d2, type: 3}
+  fire: {fileID: 8300000, guid: 34f0069e6131b364b80884034afdbde7, type: 3}
+  cues:
+  - id: swing
+    clips:
+    - {fileID: 8300000, guid: 868833de69868584ea08b07d730c15f6, type: 3}
+    - {fileID: 8300000, guid: cd45e6b713b91964b80a620e537d452e, type: 3}
+    - {fileID: 8300000, guid: c99c69ad2c6215b4c9c9507a7aaed3c5, type: 3}
+    gain: 0.8
+  - id: roll
+    clips:
+    - {fileID: 8300000, guid: cd45e6b713b91964b80a620e537d452e, type: 3}
+    gain: 0.35
+  - id: equip
+    clips:
+    - {fileID: 8300000, guid: 7f21205fe9fd83047a6ef1f220ce3cd4, type: 3}
+    - {fileID: 8300000, guid: 7417ecd04ab1c674d95bb5396886f6a4, type: 3}
+    gain: 0.35
+  - id: guard
+    clips:
+    - {fileID: 8300000, guid: ce072c05eea9a684bbaab19fc2a295ff, type: 3}
+    - {fileID: 8300000, guid: c61cb96d7ff89d049a1680c5a0d5881e, type: 3}
+    gain: 0.9
+  - id: shieldHit
+    clips:
+    - {fileID: 8300000, guid: c61cb96d7ff89d049a1680c5a0d5881e, type: 3}
+    - {fileID: 8300000, guid: e91193c1998ce31438ddc735861c97f9, type: 3}
+    gain: 0.7
+  - id: impact
+    clips:
+    - {fileID: 8300000, guid: 759fccc12be47c245b7374af839d4f56, type: 3}
+    - {fileID: 8300000, guid: 07b496ed885b9424da40987fff922519, type: 3}
+    gain: 0.75
+  - id: hurt
+    clips:
+    - {fileID: 8300000, guid: 759fccc12be47c245b7374af839d4f56, type: 3}
+    gain: 0.8
+  - id: heavyWindup
+    clips:
+    - {fileID: 8300000, guid: d6a0d5b7ba8666d418e12731047ec52a, type: 3}
+    - {fileID: 8300000, guid: c8f78a42ad737a847a1639d50ecc6826, type: 3}
+    gain: 0.45
+  - id: heavySwing
+    clips:
+    - {fileID: 8300000, guid: c99c69ad2c6215b4c9c9507a7aaed3c5, type: 3}
+    gain: 1
+  - id: guardianHurt
+    clips:
+    - {fileID: 8300000, guid: 7775f872e26dd9b4ca963b2420be2f6a, type: 3}
+    - {fileID: 8300000, guid: c8f78a42ad737a847a1639d50ecc6826, type: 3}
+    gain: 0.55
+  - id: guardianDeath
+    clips:
+    - {fileID: 8300000, guid: 8cd0df9f720093f45bd9fe1711e3fd69, type: 3}
+    gain: 0.65
+  - id: burst
+    clips:
+    - {fileID: 8300000, guid: 07b496ed885b9424da40987fff922519, type: 3}
+    - {fileID: 8300000, guid: 5c98132bffc60754ca30b3c4dc08b658, type: 3}
+    gain: 1.3
+  - id: crack
+    clips:
+    - {fileID: 8300000, guid: 1d3c8a8fc119098438a04a0f5f054cf8, type: 3}
+    gain: 1
+  - id: gate
+    clips:
+    - {fileID: 8300000, guid: 7f21205fe9fd83047a6ef1f220ce3cd4, type: 3}
+    gain: 0.8
+  - id: memory
+    clips:
+    - {fileID: 8300000, guid: 97bb071fa6e4330409b9e45f3406cfd4, type: 3}
+    gain: 0.5
+  - id: backflow
+    clips:
+    - {fileID: 8300000, guid: 453f961606670fc4b8199a09eebc334b, type: 3}
+    gain: 0.7
+  - id: attune
+    clips:
+    - {fileID: 8300000, guid: ca1547e411a23134abf63ac2aca6d1f1, type: 3}
+    gain: 0.55
+  - id: heal
+    clips:
+    - {fileID: 8300000, guid: e54a33839ac31ad40b425739a2798acb, type: 3}
+    gain: 0.7
+  - id: regeneration
+    clips:
+    - {fileID: 8300000, guid: 453f961606670fc4b8199a09eebc334b, type: 3}
+    gain: 0.6
+  - id: absorb
+    clips:
+    - {fileID: 8300000, guid: 453f961606670fc4b8199a09eebc334b, type: 3}
+    gain: 0.65

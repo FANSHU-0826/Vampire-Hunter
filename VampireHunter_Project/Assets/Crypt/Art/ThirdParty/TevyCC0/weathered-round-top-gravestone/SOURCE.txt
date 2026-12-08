@@ -1,0 +1,5 @@
+Weathered Round-Top Gravestone
+https://tevy.dev/models/weathered-round-top-gravestone
+License: CC0-1.0
+Original SHA-256: 28bef40859f73c270d55a2911344db450ef3b12407451fa29c3d278bca7c1e38
+Converted offline from pinned v1 GLB; no external code or runtime downloads.

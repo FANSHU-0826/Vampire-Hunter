@@ -1,0 +1,5 @@
+Weathered Stone Cross Gravestone
+https://tevy.dev/models/weathered-stone-cross-gravestone
+License: CC0-1.0
+Original SHA-256: 74c98be73035affa586a8f50f403fda20aaeb8c7aa761bd1e7b55d584a04fb8d
+Converted offline from pinned v1 GLB; no external code or runtime downloads.

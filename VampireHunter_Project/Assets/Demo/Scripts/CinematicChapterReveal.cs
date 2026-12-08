@@ -1,0 +1,389 @@
+using System;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.UI;
+using UnityEngine.Rendering;
+
+// Unscaled chapter presentation: world animation continues, only gameplay input is locked.
+public sealed class CinematicChapterReveal : MonoBehaviour
+{
+    public static CinematicChapterReveal Active {get;private set;}
+    public static bool IsPlaying => Active && !Active.finished;
+    public static bool BlocksInput => IsPlaying || Time.frameCount == releasedFrame;
+    static int releasedFrame = -1;
+    public const float Duration=5.2f;
+    public float Elapsed => finished ? Duration : elapsed;
+    public float TitleAlpha => titles?titles.alpha:0;
+    public bool Finished => finished;
+    public bool LiveBlurReady => capturedFrame && blurred && blurImage && blur;
+    Canvas canvas;
+    CanvasGroup titles;
+    RawImage blurImage,shade;
+    RectTransform headline;
+    Font font;
+    GameObject root;
+    Camera sceneCamera;
+    DemoCamera followCamera;
+    Vector3 cameraBasePosition,cameraStartPosition;
+    Quaternion cameraBaseRotation,cameraStartRotation;
+    bool cameraOverridden,followCameraWasEnabled;
+    const float CameraStartDistance=3.15f,CameraStartHeight=1.75f,CameraStartSide=.8f,CameraArcLift=.7f;
+    public bool CameraOverridden => cameraOverridden;
+    public bool CameraStartApplied {get;private set;}
+    public Vector3 CameraBasePosition => cameraBasePosition;
+    public Vector3 CameraStartPosition => cameraStartPosition;
+    public float CameraBlend => EvaluateCameraBlend(Elapsed);
+    RenderTexture capture,blurred;
+    Material blur;
+    AudioSource audioSource;
+    float elapsed,lastCapture=-100;
+    int lastWidth,lastHeight;
+    bool finished, captureRegistered, capturedFrame;
+    bool isPrologue = true;
+    string title = "THE VANISHING", subtitle = "PROLOGUE";
+    Action onFinished;
+    CourtyardChapter courtyard;
+    CourtyardEntranceCinematic courtyardCinematic;
+    NavMeshAgent agent;
+    VampireCombatTest.CombatFighter hunter;
+    Vector3 walkDirection;
+    NavMeshPath walkPath;
+    float walkSpeed, walkAcceleration, walkStoppingDistance;
+    bool walking;
+    float originalFov;
+    float? entranceHeading;
+    bool titleEnded;
+    const float WalkStart = .12f, WalkEnd = 2.18f;
+    float walkEnd = WalkEnd, walkDistance = 2.4f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetSession()
+    {
+        Active = null;
+        releasedFrame = -1;
+    }
+
+    internal static void Begin(GameObject player, string title, string subtitle, Action completed,
+        CourtyardChapter courtyard = null, float? entranceHeading = null)
+    {
+        var reveal = player.AddComponent<CinematicChapterReveal>();
+        reveal.isPrologue = false;
+        reveal.title = title;
+        reveal.subtitle = subtitle;
+        reveal.onFinished = completed;
+        reveal.courtyard = courtyard;
+        reveal.entranceHeading = entranceHeading;
+        if (!courtyard)
+        {
+            reveal.walkEnd = 4.6f;
+            reveal.walkDistance = 5.2f;
+        }
+        Active = reveal;
+    }
+    public static float EvaluateTitleAlpha(float seconds)
+    {
+        if(seconds<.6f||seconds>=Duration)return 0;
+        if(seconds<1.8f)return Mathf.SmoothStep(0,1,(seconds-.6f)/1.2f);
+        if(seconds<4)return 1;
+        return 1-Mathf.SmoothStep(0,1,(seconds-4)/1.2f);
+    }
+    public static float EvaluateBackground(float seconds){return seconds<.6f?Mathf.SmoothStep(0,1,seconds/.6f):seconds<4?1:1-Mathf.SmoothStep(0,1,(seconds-4)/1.2f);}
+    public static float EvaluateCameraBlend(float seconds){if(seconds<=.6f)return 0;if(seconds>=4)return 1;return Mathf.SmoothStep(0,1,(seconds-.6f)/3.4f);}
+    public Vector3 EvaluateCameraPosition(float seconds)
+    {
+        float blend=EvaluateCameraBlend(seconds);
+        Vector3 position=Vector3.Lerp(cameraStartPosition,cameraBasePosition,blend);
+        position.y+=Mathf.Sin(Mathf.PI*blend)*CameraArcLift;
+        return position;
+    }
+    public Quaternion EvaluateCameraRotation(float seconds)=>Quaternion.Slerp(cameraStartRotation,cameraBaseRotation,EvaluateCameraBlend(seconds));
+    System.Collections.IEnumerator Start()
+    {
+        while (DemoChapterLauncher.IsOpen) yield return null;
+        if (isPrologue && FieldNotesJournal.Ensure().Has("prologue-reveal"))
+        {
+            finished = true;
+            yield break;
+        }
+        Active = this;
+        var movement=GetComponent<DemoMovement>();if(movement){movement.TakeManualControl();sceneCamera=movement.viewCamera;}
+        if(!sceneCamera)sceneCamera=Camera.main;
+        PrepareWalk(movement);
+        if (CourtyardText.Chinese)
+        {
+            if (isPrologue) { title = "边境失踪案"; subtitle = "序章"; }
+            else if (courtyard) { title = "荒废庭院"; subtitle = "第一章"; }
+            else if (title != "地下墓穴") { title = "藏书大厅"; subtitle = "第二章"; }
+            font = CourtyardText.ChineseFont;
+        }
+        else font=Resources.Load<Font>("ChapterReveal/BebasNeue-Regular");
+        if(!font){Debug.LogError("Chapter reveal requires bundled Bebas Neue font.");Finish();yield break;}
+        SetupCinematicCamera();
+        root=new GameObject("Cinematic Chapter Reveal",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=30000;
+        var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
+        blurImage=Image("Live scene blur",root.transform);Full(blurImage.rectTransform);blurImage.raycastTarget=true;
+        shade=Image("Twenty-five percent black veil",root.transform);Full(shade.rectTransform);shade.color=Color.clear;
+        var titleRoot=new GameObject("Titles / CanvasGroup",typeof(RectTransform),typeof(CanvasGroup));titleRoot.transform.SetParent(root.transform,false);Full((RectTransform)titleRoot.transform);titles=titleRoot.GetComponent<CanvasGroup>();titles.alpha=0;titles.blocksRaycasts=false;
+        var head=new GameObject("Tracked chapter title",typeof(RectTransform));head.transform.SetParent(titleRoot.transform,false);headline=(RectTransform)head.transform;headline.anchorMin=new Vector2(.06f,.36f);headline.anchorMax=new Vector2(.94f,.64f);headline.offsetMin=headline.offsetMax=Vector2.zero;
+        Canvas.ForceUpdateCanvases();LayoutLetters();
+        AddSubtitle(titleRoot.transform);
+        var inspection=FindObjectOfType<EvidenceInspection>();
+        Shader shader = inspection && inspection.blurShader ? inspection.blurShader : Shader.Find("Hidden/Demo/EvidenceBlur");
+        if (shader && shader.isSupported) blur = new Material(shader);
+        SetupRenderTextures();
+        if (sceneCamera)
+        {
+            CameraCaptureBridge.AddCaptureAction(sceneCamera, CaptureBlur);
+            captureRegistered = true;
+        }
+        var clip=Resources.Load<AudioClip>("ChapterReveal/PrologueAmbience");if(clip){audioSource=gameObject.AddComponent<AudioSource>();audioSource.clip=clip;audioSource.volume=.22f;audioSource.spatialBlend=0;audioSource.playOnAwake=false;audioSource.Play();}
+    }
+    static RawImage Image(string name,Transform parent){var go=new GameObject(name,typeof(RectTransform),typeof(RawImage));go.transform.SetParent(parent,false);return go.GetComponent<RawImage>();}
+    static void Full(RectTransform rect){rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;}
+    void LayoutLetters()
+    {
+        foreach(Transform child in headline)Destroy(child.gameObject);
+        int size=Mathf.RoundToInt(((RectTransform)root.transform).rect.height*.27f);
+        font.RequestCharactersInTexture(title,size,FontStyle.Normal);
+        float natural=0;foreach(char c in title){font.GetCharacterInfo(c,out var info,size);natural+=info.advance;}
+        if (natural > headline.rect.width * .91f)
+        {
+            size = Mathf.Max(1, Mathf.FloorToInt(size * headline.rect.width * .91f / natural));
+            font.RequestCharactersInTexture(title, size, FontStyle.Normal);
+            natural = 0;
+            foreach (char c in title) { font.GetCharacterInfo(c, out var info, size); natural += info.advance; }
+        }
+        float spacing=(headline.rect.width-natural)/(title.Length-1),x=0;
+        foreach(char c in title){CharacterInfo info;font.GetCharacterInfo(c,out info,size);if(c!=' '){var go=new GameObject(c.ToString(),typeof(RectTransform),typeof(Text));go.transform.SetParent(headline,false);var label=go.GetComponent<Text>();label.font=font;label.fontSize=size;label.text=c.ToString();label.color=new Color32(232,222,208,255);label.alignment=TextAnchor.MiddleCenter;label.horizontalOverflow=HorizontalWrapMode.Overflow;label.verticalOverflow=VerticalWrapMode.Overflow;label.raycastTarget=false;var rect=(RectTransform)go.transform;rect.anchorMin=rect.anchorMax=new Vector2(0,.5f);rect.pivot=new Vector2(.5f,.5f);rect.sizeDelta=new Vector2(info.advance+30,headline.rect.height);rect.anchoredPosition=new Vector2(x+info.advance*.5f,0);}x+=info.advance+spacing;}
+        lastWidth=Screen.width;lastHeight=Screen.height;
+    }
+    void AddSubtitle(Transform parent)
+    {
+        var group=new GameObject(subtitle,typeof(RectTransform));group.transform.SetParent(parent,false);var rect=(RectTransform)group.transform;rect.anchorMin=new Vector2(.355f,.635f);rect.anchorMax=new Vector2(.645f,.69f);rect.offsetMin=rect.offsetMax=Vector2.zero;
+        if (CourtyardText.Chinese)
+        {
+            var go = new GameObject(subtitle, typeof(RectTransform), typeof(Text));
+            go.transform.SetParent(group.transform, false);
+            var label = go.GetComponent<Text>();
+            label.font = font;
+            label.fontSize = 36;
+            label.text = subtitle;
+            label.color = new Color32(232, 222, 208, 255);
+            label.alignment = TextAnchor.MiddleCenter;
+            label.raycastTarget = false;
+            Full((RectTransform)go.transform);
+        }
+        else
+        {
+            for(int i=0;i<subtitle.Length;i++){var go=new GameObject(subtitle[i].ToString(),typeof(RectTransform),typeof(Text));go.transform.SetParent(group.transform,false);var label=go.GetComponent<Text>();label.font=font;label.fontSize=42;label.text=subtitle[i].ToString();label.color=new Color32(232,222,208,255);label.alignment=TextAnchor.MiddleCenter;label.raycastTarget=false;var child=(RectTransform)go.transform;child.anchorMin=new Vector2((float)i/subtitle.Length,0);child.anchorMax=new Vector2((i+1f)/subtitle.Length,1);child.offsetMin=child.offsetMax=Vector2.zero;}
+        }
+        foreach(bool right in new[]{false,true}){var rule=Image("Quiet chapter rule",parent);rule.raycastTarget=false;rule.color=new Color(232/255f,222/255f,208/255f,.38f);var line=rule.rectTransform;line.anchorMin=new Vector2(right?.68f:.20f,.660f);line.anchorMax=new Vector2(right?.80f:.32f,.660f);line.offsetMin=Vector2.zero;line.offsetMax=new Vector2(0,1);}
+    }
+    void SetupRenderTextures()
+    {
+        ReleaseTextures();capture=new RenderTexture(Mathf.Max(320,Screen.width/3),Mathf.Max(180,Screen.height/3),24);blurred=new RenderTexture(capture.width,capture.height,0);blurImage.texture=blurred;
+    }
+    void LateUpdate()
+    {
+        if (DemoChapterLauncher.IsOpen) return;
+        if(finished||!root)return;
+        // Keep fades and the walk legible if the first rendered frames hitch during scene loading.
+        elapsed += Mathf.Min(Time.unscaledDeltaTime, .12f);
+        if (!isPrologue && Input.GetKeyDown(KeyCode.Escape)) { Finish(); return; }
+        if (elapsed >= Duration)
+        {
+            if (!titleEnded)
+            {
+                titleEnded = true;
+                titles.alpha = 0f;
+                blurImage.gameObject.SetActive(false);
+                shade.color = Color.clear;
+                if (courtyard && sceneCamera)
+                    courtyardCinematic = new CourtyardEntranceCinematic(courtyard, sceneCamera, root.transform);
+            }
+            if (courtyardCinematic == null || courtyardCinematic.Tick(elapsed - Duration,
+                    cameraBasePosition, cameraBaseRotation, originalFov)) Finish();
+            return;
+        }
+        WalkOn(elapsed);
+        if (hunter) UpdateGameplayCameraPose();
+        ApplyCamera(elapsed);
+        titles.alpha=EvaluateTitleAlpha(elapsed);float strength=EvaluateBackground(elapsed);shade.color=new Color(0,0,0,.25f*strength);blurImage.color=new Color(1,1,1,strength);
+        if(lastWidth!=Screen.width||lastHeight!=Screen.height){Canvas.ForceUpdateCanvases();LayoutLetters();SetupRenderTextures();}
+    }
+    void PrepareWalk(DemoMovement movement)
+    {
+        var cryptDriver = GetComponent<VampireHunter.Crypt.CryptCombatDriver>();
+        hunter = cryptDriver ? cryptDriver.Fighter : (movement && movement.Combat ? movement.Combat.Hunter : null);
+        agent = GetComponent<NavMeshAgent>();
+        if (!hunter) return;
+        if (cryptDriver)
+        {
+            walkDirection = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+            if (walkDirection.sqrMagnitude < .01f) walkDirection = Vector3.forward;
+            hunter.StandForConversation(transform.position + walkDirection * 4f);
+            return;
+        }
+        if (!agent || !agent.isOnNavMesh) return;
+        var follow = sceneCamera ? sceneCamera.GetComponent<DemoCamera>() : null;
+        if (follow && entranceHeading.HasValue)
+            follow.RestoreConnectionView(entranceHeading.Value, follow.ConnectionView.y, follow.MouseLookActive);
+        walkDirection = Quaternion.Euler(0f, follow ? follow.ConnectionView.x : transform.eulerAngles.y, 0f) * Vector3.forward;
+        Vector3 start = agent.nextPosition;
+        float[] distances = walkDistance > 2.5f ? new[] { walkDistance, 4.0f, 3.2f, 2.4f } : new[] { walkDistance };
+        bool found = false;
+        foreach (float dist in distances)
+        {
+            foreach (float angle in new[] { 0f, -28f, 28f, -55f, 55f })
+            {
+                Vector3 direction = Quaternion.Euler(0f, angle, 0f) * walkDirection;
+                var path = new NavMeshPath();
+                if (!NavMesh.SamplePosition(start + direction * dist, out var floor, .65f, agent.areaMask) ||
+                    agent.Raycast(floor.position, out _) || !agent.CalculatePath(floor.position, path) ||
+                    path.status != NavMeshPathStatus.PathComplete || path.corners.Length != 2) continue;
+                walkDirection = Vector3.ProjectOnPlane(floor.position - start, Vector3.up).normalized;
+                walkPath = path;
+                found = true;
+                break;
+            }
+            if (found) break;
+        }
+        hunter.StandForConversation(transform.position + walkDirection * 4f);
+    }
+
+    void WalkOn(float elapsed)
+    {
+        if (!hunter) return;
+        var cryptDriver = GetComponent<VampireHunter.Crypt.CryptCombatDriver>();
+        if (cryptDriver)
+        {
+            if (elapsed < WalkStart || elapsed >= walkEnd)
+            {
+                hunter.PlayChapterPose("Idle", Time.unscaledDeltaTime);
+                return;
+            }
+            if (hunter.body && hunter.body.enabled)
+                hunter.body.Move(walkDirection * 1.38f * Time.unscaledDeltaTime);
+            else
+                transform.position += walkDirection * 1.38f * Time.unscaledDeltaTime;
+            hunter.PlayChapterPose("Walk", Time.unscaledDeltaTime);
+            return;
+        }
+        if (walkPath == null || elapsed < WalkStart || elapsed >= walkEnd || !agent.isOnNavMesh)
+        {
+            StopWalk();
+            hunter.PlayChapterPose("Idle", Time.unscaledDeltaTime);
+            return;
+        }
+        if (!walking)
+        {
+            walkSpeed = agent.speed;
+            walkAcceleration = agent.acceleration;
+            walkStoppingDistance = agent.stoppingDistance;
+            if (!agent.SetPath(walkPath)) { walkPath = null; return; }
+            agent.speed = 1.38f;
+            agent.acceleration = 5.2f;
+            agent.stoppingDistance = .04f;
+            walking = true;
+        }
+        hunter.PlayChapterPose(agent.hasPath ? "Walk" : "Idle", Time.unscaledDeltaTime);
+    }
+
+    void StopWalk()
+    {
+        if (!walking) return;
+        walking = false;
+        if (!agent) return;
+        if (agent.isOnNavMesh) agent.ResetPath();
+        agent.speed = walkSpeed;
+        agent.acceleration = walkAcceleration;
+        agent.stoppingDistance = walkStoppingDistance;
+    }
+    // Capture the camera's normal URP output without submitting a second render.
+    void CaptureBlur(RenderTargetIdentifier source, CommandBuffer commands)
+    {
+        if (finished || titleEnded || !capture || !blurred || Time.unscaledTime - lastCapture < .066f) return;
+        lastCapture = Time.unscaledTime;
+        commands.Blit(source, capture);
+        if (blur) commands.Blit(capture, blurred, blur);
+        else commands.Blit(capture, blurred);
+        capturedFrame = true;
+    }
+
+    void StopCapture()
+    {
+        if (!captureRegistered) return;
+        CameraCaptureBridge.RemoveCaptureAction(sceneCamera, CaptureBlur);
+        captureRegistered = false;
+    }
+    void SetupCinematicCamera()
+    {
+        if(!sceneCamera)return;
+        originalFov = sceneCamera.fieldOfView;
+        followCamera=sceneCamera.GetComponent<DemoCamera>();
+        if(followCamera)followCameraWasEnabled=followCamera.enabled;
+        Transform target=followCamera&&followCamera.target?followCamera.target:transform;
+        Vector3 offset=followCamera?followCamera.offset:sceneCamera.transform.position-target.position;
+        cameraBasePosition=target.position+offset;
+        Vector3 toTarget=target.position-cameraBasePosition;
+        cameraBaseRotation=toTarget.sqrMagnitude>.001f?Quaternion.LookRotation(toTarget,Vector3.up):sceneCamera.transform.rotation;
+        if(followCamera && followCamera.orbit)
+            followCamera.GetOrbitPose(out cameraBasePosition, out cameraBaseRotation);
+        Vector3 forward=walkDirection.sqrMagnitude > .01f ? walkDirection : Vector3.ProjectOnPlane(transform.forward,Vector3.up);
+        if(forward.sqrMagnitude<.001f)forward=Vector3.forward;
+        forward.Normalize();
+        Vector3 side=Vector3.Cross(Vector3.up,forward);
+        Vector3 probe=transform.position+Vector3.up*1.15f-forward*.55f;
+        Vector3 start=transform.position+Vector3.up*CameraStartHeight-forward*CameraStartDistance+side*CameraStartSide;
+        Vector3 direction=(start-probe).normalized;float length=Vector3.Distance(probe,start),nearest=length;
+        foreach(var hit in Physics.RaycastAll(probe,direction,length,~0,QueryTriggerInteraction.Ignore))
+            if(hit.collider.transform!=transform&&!hit.collider.transform.IsChildOf(transform)&&hit.distance<nearest)nearest=hit.distance;
+        if(nearest<length)start=probe+direction*Mathf.Max(.6f,nearest-.3f);
+        Vector3 look=transform.position+Vector3.up*1.2f+forward*1.7f+side*.25f;
+        cameraStartPosition=start;cameraStartRotation=Quaternion.LookRotation(look-start,Vector3.up);
+        cameraOverridden=true;CameraStartApplied=true;
+        if(followCamera)followCamera.enabled=false;
+        sceneCamera.transform.SetPositionAndRotation(cameraStartPosition,cameraStartRotation);
+    }
+    void UpdateGameplayCameraPose()
+    {
+        if (!followCamera || !followCamera.target) return;
+        if (followCamera.orbit) followCamera.GetOrbitPose(out cameraBasePosition, out cameraBaseRotation);
+    }
+    void ApplyCamera(float elapsed)
+    {
+        if(!cameraOverridden||!sceneCamera)return;
+        sceneCamera.transform.SetPositionAndRotation(EvaluateCameraPosition(elapsed),EvaluateCameraRotation(elapsed));
+    }
+    void RestoreCamera()
+    {
+        if(!cameraOverridden)return;
+        cameraOverridden=false;
+        if(sceneCamera)
+        {
+            sceneCamera.fieldOfView = originalFov;
+            sceneCamera.transform.SetPositionAndRotation(cameraBasePosition,cameraBaseRotation);
+        }
+        if(followCamera)followCamera.enabled=followCameraWasEnabled;
+    }
+    void Finish()
+    {
+        finished=true;if(Active==this)Active=null;
+        StopCapture();
+        if (!isPrologue) releasedFrame = Time.frameCount;
+        if (courtyardCinematic != null) courtyardCinematic.Dispose();
+        StopWalk();
+        if (hunter) hunter.PlayChapterPose("Idle", .16f);
+        RestoreCamera();
+        if (isPrologue)
+        {
+            FieldNotesJournal.Ensure().Record("prologue-reveal");
+            var narrative=GetComponent<PrologueNarrative>();if(narrative)narrative.BeginOpeningContext();
+        }
+        if(audioSource){audioSource.Stop();Destroy(audioSource);}if(root){root.SetActive(false);Destroy(root);}ReleaseTextures();if(blur){Destroy(blur);blur=null;}
+        onFinished?.Invoke();
+        if (!isPrologue) Destroy(this);
+    }
+    void ReleaseTextures(){if(capture){capture.Release();Destroy(capture);}if(blurred){blurred.Release();Destroy(blurred);}capture=null;blurred=null;}
+    void OnDestroy(){StopCapture();courtyardCinematic?.Dispose();StopWalk();RestoreCamera();if(Active==this)Active=null;if(root)Destroy(root);ReleaseTextures();if(blur)Destroy(blur);}
+}

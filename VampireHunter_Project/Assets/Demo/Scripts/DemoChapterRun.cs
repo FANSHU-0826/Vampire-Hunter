@@ -1,0 +1,153 @@
+using System;
+using System.IO;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+[Serializable]
+public sealed class DemoChapterHandoff
+{
+    public int hp = 100;
+    public int bp;
+    public int committedC;
+    public int potions = 2;
+    public bool infected;
+    public bool permanentFallen;
+    public bool burstEquipped;
+    public bool mistUnlocked;
+}
+
+public static class DemoChapterRun
+{
+    public const int FallenThreshold = 80;
+    public static bool EnteringChapelFromFinale { get; set; }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void Reset() => EnteringChapelFromFinale = false;
+    public const string CryptScene = "Crypt_04_05";
+    public const string ChapelScene = "Room06_RuinedChapel";
+    public const string FinaleScene = "ThroneRoom";
+    public const string CryptPath = "Assets/Crypt/Generated/" + CryptScene + ".unity";
+    public const string ChapelPath = "Assets/Room06/Scenes/" + ChapelScene + ".unity";
+    public const string FinalePath = "Assets/Chapters/ThroneRoom/Scenes/" + FinaleScene + ".unity";
+
+    public static string DirectoryFor(string chapter) => CourtyardSave.HasSelectedRun
+        ? Path.Combine(Application.persistentDataPath, "DemoChapterRuns", CourtyardSave.Slot, chapter)
+        : null;
+
+    public static string SceneFor(int chapter)
+    {
+        switch (chapter)
+        {
+            case 0: return CourtyardRegionLink.OrbitPrologueScene;
+            case 1:
+            case 2: return CourtyardLibraryConnection.FormalScene;
+            case 4:
+            case 5: return CryptScene;
+            case 6: return ChapelScene;
+            case 8: return FinaleScene;
+            default: return null;
+        }
+    }
+
+    public static bool CanTravel(int chapter)
+    {
+        var scene = SceneFor(chapter);
+        return scene != null && Application.CanStreamedLevelBeLoaded(scene);
+    }
+
+    public static bool Travel(int chapter, DemoChapterHandoff handoff, bool ritualFragment = false)
+    {
+        if (!CourtyardSave.HasSelectedRun || DemoGameplayGate.Traveling || !CanTravel(chapter)) return false;
+        var save = CourtyardSave.Read();
+        save.arrivedFrom = save.resumeChapter;
+        save.resumeChapter = chapter;
+        save.arrival = handoff;
+        save.arrivalPending = handoff != null;
+        save.ritualFragment |= ritualFragment;
+        if (chapter == 2) save.destination = CourtyardLibraryConnection.HallCheckpoint;
+        if (handoff != null && chapter == 2) save.hp = Mathf.Clamp(handoff.hp, 1, 100);
+        save.fieldNotes = FieldNotesJournal.Ensure().ExportRecords();
+        save.Write();
+        EnteringChapelFromFinale = chapter == 6 && save.arrivedFrom == 8;
+        return Load(chapter);
+    }
+
+    public static DemoChapterHandoff Arrival(int chapter)
+    {
+        if (!CourtyardSave.HasSelectedRun) return null;
+        var run = CourtyardSave.Read();
+        return run.resumeChapter == chapter && run.arrivalPending ? run.arrival : null;
+    }
+
+    public static void ClearArrival(int chapter)
+    {
+        var save = CourtyardSave.Read();
+        if (save.resumeChapter != chapter || save.arrival == null) return;
+        save.arrivedFrom = 0;
+        save.arrivalPending = false;
+        save.Write();
+    }
+
+    internal static bool StartPrologue() => !DemoGameplayGate.Traveling && CanTravel(0) && Load(0);
+
+    public static bool Continue()
+    {
+        if (DemoGameplayGate.Traveling || !CourtyardSave.TryReadLatestRun(out var slot, out var save)) return false;
+        int chapter = save.resumeChapter == 0 ? 1 : save.resumeChapter;
+        if (!CanTravel(chapter)) return false;
+        CourtyardSave.Slot = slot;
+        FieldNotesJournal.Ensure().NewGame();
+        FieldNotesJournal.Ensure().RestoreRecords(save.fieldNotes);
+        return Load(chapter);
+    }
+
+    public static bool StartTest(int chapter)
+    {
+        if (!CanTravel(chapter) || DemoGameplayGate.Traveling || chapter == 0) return false;
+        CourtyardSave.Slot = CourtyardSave.NewRunSlot();
+        FieldNotesJournal.Ensure().NewGame();
+        var save = new CourtyardSave { prologueComplete = true, chapterTest = true, resumeChapter = chapter };
+        save.hiddenCommittedC = chapter >= 2 ? 10 : 5;
+        save.hiddenCPrologueHunt = true;
+        if (chapter == 2)
+        {
+            save.cleared = save.evidence = save.inscription = save.tally = save.courtyardConclusion = true;
+            save.holyWaterUnlocked = save.silverDashUnlocked = true;
+            save.courtyardIntroSeen = save.libraryEntranceOpened = save.hiddenCCourtyardConclusion = true;
+            save.destination = CourtyardLibraryConnection.HallCheckpoint;
+            save.fieldNotes = new[] { "room01.silver", "room01.runes", "room01.tally", "room01.warning", "room01.holywater", "room01.silverdash" };
+            FieldNotesJournal.Ensure().RestoreRecords(save.fieldNotes);
+        }
+        if (chapter >= 4)
+        {
+            save.arrivalPending = true;
+            save.arrival = new DemoChapterHandoff
+            {
+                committedC = chapter == 4 ? 10 : chapter == 6 ? 30 : 22,
+                bp = chapter == 4 ? 0 : chapter == 8 ? 40 : 20,
+                infected = chapter > 4,
+                burstEquipped = chapter > 4,
+                mistUnlocked = chapter == 8
+            };
+            save.ritualFragment = chapter >= 6;
+        }
+        save.Write();
+        return Load(chapter);
+    }
+
+    static bool Load(int chapter)
+    {
+        var load = SceneManager.LoadSceneAsync(SceneFor(chapter));
+        if (load == null) return false;
+        DemoGameplayGate.Traveling = true;
+        load.completed += _ =>
+        {
+            DemoGameplayGate.Traveling = false;
+            DemoGameplayGate.DrainInput();
+        };
+        Time.timeScale = 1;
+        AudioListener.pause = false;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        return true;
+    }
+}

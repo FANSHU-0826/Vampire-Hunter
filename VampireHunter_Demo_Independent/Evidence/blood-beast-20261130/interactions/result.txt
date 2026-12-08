@@ -1,6 +1,0 @@
-Blood Beast runtime / 2026-11-30T19:08:17.1808880+08:00
-Unity 2022.3.62f3 macOS Metal
-PASS Both sides dealt contact damage in recorded scene
-PASS Recorded guard parry
-PASS Recorded Beast death from Hunter contact
-RESULT passed=3 failed=0

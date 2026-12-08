@@ -1,0 +1,6 @@
+Fantasy Brazier Kit - tripod subset
+https://3d.freegameui.net/en/models/fantasy-brazier-kit
+License: CC0-1.0
+Original SHA-256: c4077b2036749628b98a6f882a9844a4b68bb959ca969a5f2ded7892789aed89
+Subset: TB_
+Converted offline from archived GLB; no external code or runtime downloads.

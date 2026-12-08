@@ -1,0 +1,6 @@
+Iron Lantern
+https://mint.gg/free-3d-models/iron-lantern
+License: CC0-1.0
+Original SHA-256: b968c2c604c7054344bbc86704c7a1f2f10bd6fba6c64e403e79e2aac2b780e0
+Subset: all nodes
+Converted offline from archived GLB; no external code or runtime downloads.

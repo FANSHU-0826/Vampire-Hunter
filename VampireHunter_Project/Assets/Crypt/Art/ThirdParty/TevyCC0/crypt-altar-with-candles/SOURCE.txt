@@ -1,0 +1,5 @@
+Crypt Altar with Candles
+https://tevy.dev/models/crypt-altar-with-candles
+License: CC0-1.0
+Original SHA-256: fdaf088c286158bc2b6e261ae6c855f7de774d64cd66df131858d084dbddbd5a
+Converted offline from pinned v1 GLB; no external code or runtime downloads.

@@ -1,0 +1,5 @@
+Weathered Pointed-Top Gravestone
+https://tevy.dev/models/weathered-pointed-top-gravestone
+License: CC0-1.0
+Original SHA-256: 7e596830e522a981a2454c06a1dfbbc6ef6918144952b7a877465128aed18a00
+Converted offline from pinned v1 GLB; no external code or runtime downloads.

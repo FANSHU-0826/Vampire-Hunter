@@ -1,0 +1,59 @@
+04 / 05 audio selection, 2026-12-07
+
+Repository-first preference
+--------------------------
+Original files are referenced directly, not copied or relabeled:
+Assets/Viking Village/Standard Assets/Characters/FirstPersonCharacter/Audio/
+Footstep01.wav, Footstep02.wav, Footstep03.wav, Footstep04.wav, Land.wav.
+Jump.wav is not used because this chapter has no jump action.
+These retain their existing package provenance; no CC0 license is claimed for
+the repository-provided Unity Standard Assets files.
+Repository: https://github.com/JeremiahTaorong/Vampire-Hunter
+
+New downloads fill missing categories only
+-----------------------------------------
+The following source pages identify their sounds as CC0. Author credits are
+retained here even though the source licenses do not require attribution.
+
+JaggedStone - Loopable Dungeon Ambience
+https://opengameart.org/content/loopable-dungeon-ambience
+Used: dungeon_ambient_1_0.ogg -> DungeonAmbience.wav
+
+PagDev - Fireplace Sound loop
+https://opengameart.org/content/fireplace-sound-loop
+Used: fire.wav -> FireLoop.wav
+
+artisticdude - Swishes Sound Pack
+https://opengameart.org/content/swishes-sound-pack
+Used: swish-1.wav, swish-3.wav, swish-10.wav
+
+StarNinjas - 20 Sword Sound Effects (Attacks and Clashes)
+https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+Used: sword_clash.1.ogg, sword_clash.3.ogg, sword_clash.5.ogg
+
+rubberduck - 100 CC0 metal and wood SFX
+https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+Used: metal_open_01, metal_close_01, keys_01, metal_sheet_01,
+wood_cracking_01, wood_hit_01
+
+rubberduck - 40 CC0 water / splash / slime SFX
+https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+Used: slime_03, slime_08, splash_02, bubble_01
+
+rubberduck - 80 CC0 creature SFX
+https://opengameart.org/content/80-cc0-creature-sfx
+Used: breath, grunt_01, hurt_01, roar_01
+
+License: https://creativecommons.org/publicdomain/zero/1.0/
+
+Processing
+----------
+22 selected external clips were decoded with Unity, converted to 44.1 kHz WAV,
+trimmed for action timing, faded and level-adjusted. Environment and fire loops
+use a 0.25 second seam crossfade. The chapter bank references only selected
+processed clips; repository movement clips remain byte-for-byte untouched.
+
+Original downloaded archives, archived license/source pages, selection mapping
+and SHA-256 values: repository root Sources/Audio_20261207/.
+No commercial audio pack, account login, voice cloning or AI audio service used.
+Existing generated heartbeat and warning cues remain as gameplay signal layers.

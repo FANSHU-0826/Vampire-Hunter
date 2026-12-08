@@ -1,0 +1,5 @@
+Dungeon Stone Pillar
+https://tevy.dev/models/dungeon-stone-pillar
+License: CC0-1.0
+Original SHA-256: 19e413edb98d1f243580073e8f2f52f6949c462c1563e1fdd77938315f975756
+Converted offline from pinned v1 GLB; no external code or runtime downloads.
