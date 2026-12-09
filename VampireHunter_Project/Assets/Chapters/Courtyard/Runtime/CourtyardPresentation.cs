@@ -11,19 +11,19 @@ public static class CourtyardText
     public static void ToggleLanguage() => chinese = !chinese;
     public static string Get(string english, string chinese) => Chinese ? chinese : english;
     public static string Silver => Get("Three clean gouges in the limestone, spaced a hand's breadth apart. Only an Order silver blade bites stone like that without rolling its edge. Elias fought something inside this chapel.",
-        "石灰岩上三道利落的刻痕，间距正好一掌宽。只有教团的银刃能咬进石面而不卷刃。埃利亚斯曾在这座礼拜堂里交过手。");
+        "石灰岩上三道利落的刻痕，间距正好一掌宽。只有教团的银刃能咬进石面而不卷刃。Elias Voss 曾在这座礼拜堂里交过手。");
     public static string Runes => Get("Right beside the silver cuts, someone scored crooked sigils into the mortar and filled them with blood. Not dry enough to be old. Not hunter's work.",
         "紧挨着银痕的地方，有人在灰浆里刻出扭曲的纹路，还往槽里灌了血。血色未彻底发黑，绝不是旧年留下的——也不是猎人的手笔。");
     public static string Warning => Get("\"If you reach this place, do not trust everything you see.\" — Elias Voss",
-        "“如果你走到了这里，别轻信眼前所见。”——埃利亚斯·沃斯");
+        "“如果你走到了这里，别轻信眼前所见。”——Elias Voss");
     public static string Tally => Get("Three villagers stacked beside an empty handcart, still wearing their wool coats. A carved oak watch-token hangs from one cold wrist; twine-tied bone tags dangle from every belt.\n\nThe slate beside them reads: \"Three bodies. Tags kept. Ledger carried back to the Library.\"",
         "三名村民叠在空手推车旁，身上还穿着粗呢衣。一只僵冷的手腕上挂着村里的橡木巡夜牌；每人的腰带上都用麻绳拴着编号牌。\n\n石台上的登记板写着：“三具遗体。身份牌留存。总簿已送回图书馆。”");
     public static string TrailMark => Get("Beneath the lettering, a single blade-notch points east across the ravine toward the bridge.",
         "字迹下方另有一道短刃刻记，斜指东面跨过峡谷的石桥。");
     public static string EarlierConclusion => Get("Elias left his warning facing the inner keep. The trail leads into the library.",
-        "埃利亚斯的警告面向内城。线索通往图书馆。");
+        "Elias Voss 的警告面向内城。线索通往图书馆。");
     public static string Conclusion => Get("The dead were logged and the register carried into the Library. Elias's notch points across the same bridge. Whatever he is hiding from—or guarding—it waits inside.",
-        "死者已被编录，总簿送进了图书馆；埃利亚斯的刻记也指着同一座桥。无论他在躲什么、又或者在守什么，答案都在里面。");
+        "死者已被编录，总簿送进了图书馆；Elias Voss 的刻记也指着同一座桥。无论他在躲什么、又或者在守什么，答案都在里面。");
 }
 
 
@@ -43,6 +43,10 @@ public sealed class CourtyardPresentation : MonoBehaviour
     bool wrong, paused, taughtHoly;
     float savedTime, noticeUntil;
     string notice;
+    GameObject cluePreviewRoot;
+    Transform cluePreviewPivot;
+    Camera cluePreviewCamera;
+    RenderTexture cluePreviewTex;
 
     static string T(string english, string chinese) => CourtyardText.Get(english, chinese);
     bool InHall => chapter.libraryConnection && chapter.libraryConnection.ContainsHallPosition(transform.position);
@@ -108,8 +112,19 @@ public sealed class CourtyardPresentation : MonoBehaviour
         }
     }
 
-    internal GUIStyle TextStyle(GUIStyle style) =>
-        CourtyardText.Chinese && CourtyardText.ChineseFont ? new GUIStyle(style) { font = CourtyardText.ChineseFont } : style;
+    readonly System.Collections.Generic.Dictionary<GUIStyle, GUIStyle> chineseStyleCache =
+        new System.Collections.Generic.Dictionary<GUIStyle, GUIStyle>();
+
+    internal GUIStyle TextStyle(GUIStyle style)
+    {
+        if (!CourtyardText.Chinese || !CourtyardText.ChineseFont || style == null) return style;
+        if (!chineseStyleCache.TryGetValue(style, out var cached))
+        {
+            cached = new GUIStyle(style) { font = CourtyardText.ChineseFont };
+            chineseStyleCache[style] = cached;
+        }
+        return cached;
+    }
 
     void Update()
     {
@@ -138,6 +153,12 @@ public sealed class CourtyardPresentation : MonoBehaviour
         }
         else if (panel != Panel.None && panel != Panel.Complete && Next()) ContinueReading();
         if (paused && Input.GetKeyDown(KeyCode.Escape)) Close();
+        if (panel != Panel.None && cluePreviewPivot && Input.GetMouseButton(0) && StoryUi.IsMouseInInspectionViewport())
+        {
+            cluePreviewPivot.Rotate(Vector3.up, -Input.GetAxisRaw("Mouse X") * 5f, Space.World);
+            cluePreviewPivot.Rotate(Vector3.right, Input.GetAxisRaw("Mouse Y") * 3f, Space.World);
+            if (cluePreviewCamera) cluePreviewCamera.Render();
+        }
     }
 
     static bool Next() => Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Return) ||
@@ -160,6 +181,7 @@ public sealed class CourtyardPresentation : MonoBehaviour
             Time.timeScale = 0;
         }
         panel = next;
+        PrepareCluePreview(next);
     }
 
     void Close()
@@ -168,6 +190,92 @@ public sealed class CourtyardPresentation : MonoBehaviour
         paused = false;
         panel = Panel.None;
         releasedFrame = Time.frameCount;
+        ReleaseCluePreview();
+    }
+
+    void PrepareCluePreview(Panel targetPanel)
+    {
+        ReleaseCluePreview();
+        string sourceName = targetPanel switch
+        {
+            Panel.Evidence => "Silver cuts and chapel runes",
+            Panel.Runes => "Silver cuts and chapel runes",
+            Panel.Tally => "Register tally",
+            Panel.Warning => "Elias's warning stone and east trail mark",
+            _ => null
+        };
+        if (string.IsNullOrEmpty(sourceName)) return;
+        var source = GameObject.Find(sourceName);
+        if (!source) return;
+        var renderers = source.GetComponentsInChildren<Renderer>();
+        if (renderers.Length == 0) return;
+
+        cluePreviewRoot = new GameObject("Courtyard clue preview (temporary)");
+        cluePreviewRoot.transform.position = new Vector3(1200f, 1200f, 1200f);
+        cluePreviewPivot = new GameObject("Clue rotation pivot").transform;
+        cluePreviewPivot.SetParent(cluePreviewRoot.transform, false);
+
+        var clone = Instantiate(source, cluePreviewPivot);
+        clone.name = "Clue specimen";
+        clone.transform.localPosition = Vector3.zero;
+        clone.transform.rotation = targetPanel == Panel.Tally ? Quaternion.Euler(-45f, 25f, 0f) : Quaternion.Euler(10f, 20f, 0f);
+        clone.transform.localScale = source.transform.lossyScale;
+        foreach (var m in clone.GetComponentsInChildren<MonoBehaviour>(true)) m.enabled = false;
+        foreach (var c in clone.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+        foreach (var l in clone.GetComponentsInChildren<Light>(true)) l.enabled = false;
+        const int PreviewLayer = 30;
+        foreach (var t in clone.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = PreviewLayer;
+
+        var cloneRenderers = clone.GetComponentsInChildren<Renderer>();
+        if (cloneRenderers.Length == 0) { ReleaseCluePreview(); return; }
+        Bounds b = cloneRenderers[0].bounds;
+        foreach (var r in cloneRenderers) b.Encapsulate(r.bounds);
+        clone.transform.position += cluePreviewPivot.position - b.center;
+
+        var camGo = new GameObject("Clue preview camera", typeof(Camera));
+        camGo.transform.SetParent(cluePreviewRoot.transform, false);
+        cluePreviewCamera = camGo.GetComponent<Camera>();
+        cluePreviewCamera.orthographic = true;
+        cluePreviewCamera.orthographicSize = Mathf.Max(0.25f, Mathf.Max(b.size.y, b.size.x) * 0.65f);
+        cluePreviewCamera.nearClipPlane = 0.01f;
+        cluePreviewCamera.farClipPlane = 20f;
+        cluePreviewCamera.transform.position = cluePreviewPivot.position + Vector3.back * 4f;
+        cluePreviewCamera.transform.LookAt(cluePreviewPivot);
+        cluePreviewCamera.clearFlags = CameraClearFlags.SolidColor;
+        cluePreviewCamera.backgroundColor = Color.clear;
+        cluePreviewCamera.cullingMask = 1 << PreviewLayer;
+        cluePreviewCamera.allowHDR = false;
+
+        cluePreviewTex = new RenderTexture(640, 640, 24, RenderTextureFormat.ARGB32) { name = "Courtyard clue preview" };
+        cluePreviewCamera.targetTexture = cluePreviewTex;
+
+        AddPreviewLight("Key", new Vector3(28f, -25f, 0f), 1.5f, new Color(1f, 0.88f, 0.73f), PreviewLayer);
+        AddPreviewLight("Fill", new Vector3(-20f, 145f, 0f), 0.75f, new Color(0.65f, 0.77f, 1f), PreviewLayer);
+        cluePreviewCamera.Render();
+    }
+
+    void AddPreviewLight(string label, Vector3 rotation, float intensity, Color color, int layer)
+    {
+        var go = new GameObject(label, typeof(Light));
+        go.transform.SetParent(cluePreviewRoot.transform, false);
+        go.transform.rotation = Quaternion.Euler(rotation);
+        var light = go.GetComponent<Light>();
+        light.type = LightType.Directional;
+        light.intensity = intensity;
+        light.color = color;
+        light.cullingMask = 1 << layer;
+        light.shadows = LightShadows.None;
+    }
+
+    void ReleaseCluePreview()
+    {
+        if (cluePreviewCamera) cluePreviewCamera.targetTexture = null;
+        if (cluePreviewRoot) { cluePreviewRoot.SetActive(false); Destroy(cluePreviewRoot); }
+        if (cluePreviewTex) { cluePreviewTex.Release(); Destroy(cluePreviewTex); }
+        cluePreviewRoot = null;
+        cluePreviewPivot = null;
+        cluePreviewCamera = null;
+        cluePreviewTex = null;
     }
 
     void OnDestroy()
@@ -252,15 +360,32 @@ public sealed class CourtyardPresentation : MonoBehaviour
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
         GUI.depth = -20;
         if (panel != Panel.None) DrawReading();
-        else if (chapter.Nearby && !chapter.CombatActive && !chapter.PlayerHealth.IsDead)
+        else if (!chapter.CombatActive && !chapter.PlayerHealth.IsDead)
         {
-            var kind = chapter.Nearby.kind;
-            string label = kind == CourtyardInteraction.Kind.LibraryDoor && chapter.LibraryOpen &&
-                chapter.libraryConnection && chapter.libraryConnection.IsContinuous && !chapter.RequiresLibraryDoorInteraction
-                ? T("Walk into the library", "走进图书馆")
-                : "[ E ]  " + InteractionLabel(kind);
-            StoryUi.InteractionPrompt(movement.viewCamera, chapter.Nearby.transform.position + Vector3.up * .6f, label,
-                290f, CourtyardText.Chinese ? CourtyardText.ChineseFont : null);
+            if (chapter.Interactions != null)
+            {
+                Font markerFont = CourtyardText.Chinese ? CourtyardText.ChineseFont : null;
+                foreach (var item in chapter.Interactions)
+                {
+                    if (!item || !item.isActiveAndEnabled) continue;
+                    if (item.kind == CourtyardInteraction.Kind.Checkpoint || item.kind == CourtyardInteraction.Kind.ReturnDoor) continue;
+                    if (chapter.IsInteractionCompleted(item.kind)) continue;
+
+                    float dist = Vector3.Distance(chapter.transform.position, item.transform.position);
+                    if (dist > 22f) continue;
+                    StoryUi.DrawWorldDiamondMarker(movement.viewCamera, item.transform.position, markerFont);
+                }
+            }
+            if (chapter.Nearby && !chapter.IsInteractionCompleted(chapter.Nearby.kind))
+            {
+                var kind = chapter.Nearby.kind;
+                string label = kind == CourtyardInteraction.Kind.LibraryDoor && chapter.LibraryOpen &&
+                    chapter.libraryConnection && chapter.libraryConnection.IsContinuous && !chapter.RequiresLibraryDoorInteraction
+                    ? T("Walk into the library", "走进图书馆")
+                    : "[ E ]  " + InteractionLabel(kind);
+                StoryUi.InteractionPrompt(movement.viewCamera, chapter.Nearby.transform.position + Vector3.up * .6f, label,
+                    290f, CourtyardText.Chinese ? CourtyardText.ChineseFont : null);
+            }
         }
         if (panel == Panel.None && Time.unscaledTime < noticeUntil)
             GUI.Label(new Rect(324, Screen.height / scale - 125, 1400, 48), notice, TextStyle(StoryUi.Text(24, true)));
@@ -270,57 +395,85 @@ public sealed class CourtyardPresentation : MonoBehaviour
 
     void DrawReading()
     {
-        string title, body;
+        string title, body, noteLabel = null, noteText = null, primaryLabel;
+        string eyebrow = T("FIELD INSPECTION · CHAPTER I COURTYARD", "现场勘验 · 第一章 庭院");
+        string badge = T("Recorded in Notes [J]", "已收录至调查日志 [J]");
+        string choice1 = null, choice2 = null;
+
         switch (panel)
         {
             case Panel.Evidence:
                 title = T("Silver Cuts", "银刃划痕");
                 body = CourtyardText.Silver;
+                noteLabel = T("Clue Link", "线索关联");
+                noteText = T("Beside the silver cuts, crooked blood-filled grooves score the mortar—inspect the stained runes next.",
+                    "紧挨着银痕的灰浆里刻着扭曲纹路，下一步将查看暗红刻纹。");
+                primaryLabel = T("[ E ]  Next · Stained Grooves", "[ E ]  下一条 · 暗红刻纹");
                 break;
             case Panel.Runes:
                 title = T("Stained Grooves", "暗红刻纹");
                 body = CourtyardText.Runes;
+                noteLabel = T("Inspection Note", "勘验结论");
+                noteText = T("Order silver steel and fresh blood-sigils inside the chapel point toward a struggle here.",
+                    "礼拜堂内同时存在教团银刃与未干血纹，证明此处曾爆发冲突。");
+                primaryLabel = T("[ E ]  Finish", "[ E ]  完成勘验");
                 break;
             case Panel.Tally:
                 title = T("Numbered Dead", "编号遗体");
-                body = CourtyardText.Tally;
+                string[] tallyParts = CourtyardText.Tally.Split(new[] { "\n\n" }, System.StringSplitOptions.None);
+                body = tallyParts[0];
+                noteLabel = T("Slate Record", "登记板记录");
+                noteText = tallyParts.Length > 1 ? tallyParts[1] : null;
+                primaryLabel = T("[ E ]  Record", "[ E ]  收入记录");
                 break;
             case Panel.Warning:
-                title = T("Elias's Warning", "埃利亚斯的警告");
-                body = CourtyardText.Warning + "\n\n" + (chapter.UsesThreeClues ? CourtyardText.TrailMark :
+                title = T("Elias Voss's Warning", "Elias Voss 的警告");
+                body = CourtyardText.Warning;
+                noteLabel = T("Trail Deduction", "线索推演");
+                noteText = chapter.UsesThreeClues ? CourtyardText.TrailMark :
                     chapter.State.courtyardConclusion ? CourtyardText.EarlierConclusion : wrong ?
                     T("He carved the warning facing inward. Look to the library.", "他把警告刻在朝向内城的一侧。答案在图书馆。") :
-                    T("The bridge to the library lies ahead. Or did Elias double back?", "图书馆就在东桥那头。还是说埃利亚斯已经折返？"));
+                    T("The bridge to the library lies ahead. Or did Elias double back?", "图书馆就在东桥那头。还是说 Elias Voss 已经折返？");
+                if (!chapter.UsesThreeClues && !chapter.State.courtyardConclusion)
+                {
+                    choice1 = T("[ 1 ]  Cross toward the library", "[ 1 ]  过桥前往图书馆");
+                    choice2 = T("[ 2 ]  Return to the west gate", "[ 2 ]  返回西门");
+                    primaryLabel = null;
+                }
+                else
+                {
+                    primaryLabel = T("[ E ]  Continue", "[ E ]  继续");
+                }
                 break;
             default:
+                eyebrow = T("INVESTIGATION COMPLETE · CHAPTER I", "调查完成 · 第一章 庭院");
                 title = T("The Trail Crosses the Bridge", "线索指向东桥");
                 body = chapter.StoryOnly ? T("Three signs pieced together. Next, the Library Hall.", "三处线索已核对。下一站，藏书大厅。") :
                     T("The courtyard is clear and all three traces are recorded. Next, the Library Hall.",
                         "庭院威胁已清除，三处线索已记录。下一站，藏书大厅。");
+                primaryLabel = T("[ E ]  Continue", "[ E ]  继续");
                 break;
         }
 
-        Rect box = StoryUi.ConversationPanel();
-        float x = box.x + 36, optionsX = box.xMax - 610, textWidth = optionsX - x - 55;
-        GUI.Label(new Rect(x, box.y + 23, textWidth, 26), title, TextStyle(StoryUi.Text(20, false, true)));
-        StoryUi.Rule(new Rect(x, box.y + 54, 125, 1));
-        int size = PlayerPrefs.GetInt("Room01.LargeText") == 0 ? 31 : 35;
-        var text = TextStyle(StoryUi.Text(size));
-        while (text.fontSize > 19 && text.CalcHeight(new GUIContent(body), textWidth) > 124) text.fontSize--;
-        GUI.Label(new Rect(x, box.y + 66, textWidth, 124), body, text);
-        StoryUi.Rule(new Rect(optionsX - 25, box.y + 23, 1, 158));
+        var res = StoryUi.DrawInspectionModal(
+            null,
+            cluePreviewTex,
+            eyebrow,
+            badge,
+            title,
+            body,
+            noteLabel,
+            noteText,
+            primaryLabel,
+            T("[ Esc ]  Return", "[ Esc ]  返回调查"),
+            choice1,
+            choice2,
+            cluePreviewTex != null
+        );
 
-        var choice = new Rect(optionsX, box.y + 19, 550, 46);
-        Font font = CourtyardText.Chinese ? CourtyardText.ChineseFont : null;
-        if (panel == Panel.Warning && !chapter.UsesThreeClues && !chapter.State.courtyardConclusion)
-        {
-            if (StoryUi.Choice(choice, T("1   Cross toward the library", "1   过桥前往图书馆"), font: font)) Resolve(true);
-            choice.y += 53;
-            if (StoryUi.Choice(choice, T("2   Return to the west gate", "2   返回西门"), font: font)) Resolve(false);
-        }
-        else if (StoryUi.Choice(choice, T("Continue    [ E ]", "继续    [ E ]"), true, font: font)) ContinueReading();
-        choice.y += 53;
-        if (StoryUi.Choice(choice, T("Step back    [ Esc ]", "离开    [ Esc ]"), font: font)) Close();
-        if (GUI.Button(new Rect(box.xMax - 48, box.y + 10, 35, 28), "×", StoryUi.Text(27, true))) Close();
+        if (res.Choice1Clicked) Resolve(true);
+        else if (res.Choice2Clicked) Resolve(false);
+        else if (res.PrimaryClicked) ContinueReading();
+        else if (res.SecondaryClicked || res.ClosedClicked) Close();
     }
 }

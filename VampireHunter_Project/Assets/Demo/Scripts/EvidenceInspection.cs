@@ -23,9 +23,7 @@ public class EvidenceInspection : MonoBehaviour
     RenderTexture backdrop, preview;
     Material blur;
     DemoMovement player;
-    GUIStyle titleStyle, storyStyle, smallStyle, buttonStyle;
     bool ownsPause;
-    bool expanded;
     void Awake() { GetComponent<DemoInteractable>().Activated += Open; }
     void OnDestroy()
     {
@@ -139,11 +137,12 @@ public class EvidenceInspection : MonoBehaviour
     void Update()
     {
         if(Active != this) return;
-        if(Input.GetKeyDown(KeyCode.Escape)) { Close(); return; }
-        if(Input.GetMouseButton(0) && new Rect(Screen.width*(1335f/2048f),Screen.height-Screen.width*(401f/2048f),Screen.width*(230f/2048f),Screen.width*(226f/2048f)).Contains(Input.mousePosition))
+        if(Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Return)) { Close(); return; }
+        if(Input.GetMouseButton(0) && previewModel && StoryUi.IsMouseInInspectionViewport())
         {
             previewModel.Rotate(Vector3.up,-Input.GetAxisRaw("Mouse X")*5,Space.World);
             previewModel.Rotate(Vector3.right,Input.GetAxisRaw("Mouse Y")*3,Space.World);
+            if(previewCamera) previewCamera.Render();
         }
     }
     public void Close()
@@ -160,29 +159,49 @@ public class EvidenceInspection : MonoBehaviour
         if(blur) Destroy(blur);
         previewRoot=null; previewModel=null; previewCamera=null; preview=null; backdrop=null;
     }
+    (string title, string mainBody, string extraNote) LocalizedCopy()
+    {
+        string clueId = GetComponent<DemoInteractable>()?.clueId;
+        if (CourtyardText.Chinese)
+        {
+            if (clueId == "emblem" || itemTitle == "The Worn Hunter's Cross")
+                return (
+                    "磨损的猎人十字章",
+                    "一枚边缘磨损的银质十字章。Elias Voss 曾将这枚徽记佩在装备上。",
+                    "他数月前前往城堡，之后再无音讯，教团也未收到只言片语。这说明他曾出现在又一起失踪案附近——却仍无法解释他当时在这里做什么。"
+                );
+            if (clueId == "trail" || itemTitle == "What the Blood Left Behind")
+                return (
+                    "血泊中的残迹",
+                    "一截断臂倒在血泊之中，一道长长的拖痕一直延伸向松林深处。",
+                    "有人被强行拖走了。我无法辨认这截断臂属于谁，也无从判断被掳走的人当时是否还活着。幸存的目击者或许看到了更多。"
+                );
+        }
+        string[] parts = story.Split(new[] { "\n\n" }, StringSplitOptions.None);
+        return (itemTitle, parts.Length > 0 ? parts[0] : story, parts.Length > 1 ? parts[1] : null);
+    }
+
     void OnGUI()
     {
         if(Active!=this)return;
         int depth=GUI.depth;var matrix=GUI.matrix;var color=GUI.color;GUI.depth=-10;
-        float width=Screen.width, height=Screen.height;GUI.matrix=Matrix4x4.Scale(new Vector3(width/2048f,width/2048f,1));
-        float h=height*2048f/width;
-        // Preserve the real scene outside the floating field-note card.
-        Rect card=new Rect(1300,94,695,410);StoryUi.Panel(card);
-        GUI.Label(new Rect(1330,122,400,27),CourtyardText.Get("F I E L D   N O T E","现 场 笔 记"),StoryUi.Text(15));StoryUi.Rule(new Rect(1330,153,220,1));
-        if(GUI.Button(new Rect(1948,110,32,32),"×",StoryUi.Text(30,true)))Close();
+        float width=Screen.width;GUI.matrix=Matrix4x4.Scale(new Vector3(width/2048f,width/2048f,1));
         if(Active==this)
         {
-            GUI.DrawTexture(new Rect(1335,175,230,226),preview,ScaleMode.ScaleToFit,true);
-            var titleFont=StoryUi.Text(31);while(titleFont.fontSize>20&&titleFont.CalcHeight(new GUIContent(itemTitle),365)>70)titleFont.fontSize--;GUI.Label(new Rect(1595,192,365,70),itemTitle,titleFont);
-            float ruleY=Mathf.Max(246,192+titleFont.CalcHeight(new GUIContent(itemTitle),365)+10);
-            StoryUi.Rule(new Rect(1595,ruleY,338,1));StoryUi.Fill(new Rect(1595,ruleY,55,2),StoryUi.Gold);
-            string[] parts=story.Split(new[]{"\n\n"},StringSplitOptions.None);
-            var descriptionFont=StoryUi.Text(24);float descriptionY=ruleY+28;float available=400-descriptionY;while(descriptionFont.fontSize>18&&descriptionFont.CalcHeight(new GUIContent(parts[0]),360)>available)descriptionFont.fontSize--;GUI.Label(new Rect(1595,descriptionY,360,available),parts[0],descriptionFont);
-            StoryUi.Rule(new Rect(1330,414,635,1));
-            StoryUi.Book(new Rect(1355,446,27,23));
-            if(GUI.Button(new Rect(1397,444,210,42),expanded?CourtyardText.Get("Less Notes","收起笔记"):CourtyardText.Get("More Notes","更多笔记"),StoryUi.Text(20)))expanded=!expanded;
-            if(StoryUi.Choice(new Rect(1660,434,303,45),"[Esc]   Return to Investigation",true))Close();
-            if(expanded&&parts.Length>1){StoryUi.Panel(new Rect(1300,517,695,190));GUI.Label(new Rect(1325,538,645,145),parts[1],StoryUi.Text(22));}
+            var (displayTitle, mainBody, extraNote) = LocalizedCopy();
+            var res = StoryUi.DrawInspectionModal(
+                backdrop,
+                preview,
+                CourtyardText.Get("FIELD INSPECTION · PROLOGUE", "现场勘验 · 序章"),
+                CourtyardText.Get("Recorded in Notes [J]", "已收录至调查日志 [J]"),
+                displayTitle,
+                mainBody,
+                CourtyardText.Get("Additional Notes", "补充笔记"),
+                extraNote,
+                CourtyardText.Get("[ E ]  Collect", "[ E ]  收入行囊"),
+                CourtyardText.Get("[ Esc ]  Return", "[ Esc ]  返回调查")
+            );
+            if (res.PrimaryClicked || res.SecondaryClicked || res.ClosedClicked) Close();
         }
         GUI.matrix=matrix;GUI.color=color;GUI.depth=depth;
     }

@@ -9,7 +9,7 @@ public sealed class PrologueHud : MonoBehaviour
     CourtyardPresentation courtyard;
     VampireCombatTest.FormalCombat combat;
     Texture2D shade;
-    GUIStyle text, small, centered, skillTitle, skillStatus;
+    GUIStyle text, small, centered, skillTitle, skillStatus, textChinese, smallChinese;
     static readonly Color Ivory = new Color(.87f,.86f,.81f);
     static readonly Color Gold = new Color(.66f,.58f,.39f);
     static readonly Color BrightGold = new Color(.88f,.74f,.42f);
@@ -38,7 +38,7 @@ public sealed class PrologueHud : MonoBehaviour
     void OnGUI()
     {
         if(CinematicChapterReveal.IsPlaying || PrologueCastleReveal.IsPlaying)return;
-        if(FieldNotesJournal.IsOpen || FieldNotesJournal.IsClosing)return;
+        if(FieldNotesJournal.IsOpen || FieldNotesJournal.IsClosing || EvidenceInspection.IsOpen)return;
         if(courtyard && !courtyard.ShowsHud) return;
         if(PrologueNarrative.Instance && PrologueNarrative.Instance.HasPanel) return;
         var matrix=GUI.matrix;var tint=GUI.color;var depth=GUI.depth;
@@ -53,8 +53,8 @@ public sealed class PrologueHud : MonoBehaviour
         }
         GUI.DrawTexture(new Rect(0,0,2048,190),shade);
         Bar(new Rect(59,41,23,4),Ivory);Bar(new Rect(68.5f,31.5f,4,23),Ivory);
-        GUIStyle mainText = courtyard ? courtyard.TextStyle(text) : (CourtyardText.Chinese && CourtyardText.ChineseFont ? new GUIStyle(text) { font = CourtyardText.ChineseFont } : text);
-        GUIStyle smallText = courtyard ? courtyard.TextStyle(small) : (CourtyardText.Chinese && CourtyardText.ChineseFont ? new GUIStyle(small) { font = CourtyardText.ChineseFont } : small);
+        GUIStyle mainText = courtyard ? courtyard.TextStyle(text) : (CourtyardText.Chinese && CourtyardText.ChineseFont ? (textChinese ?? (textChinese = new GUIStyle(text) { font = CourtyardText.ChineseFont })) : text);
+        GUIStyle smallText = courtyard ? courtyard.TextStyle(small) : (CourtyardText.Chinese && CourtyardText.ChineseFont ? (smallChinese ?? (smallChinese = new GUIStyle(small) { font = CourtyardText.ChineseFont })) : small);
         GUI.Label(new Rect(97,30,180,28),CourtyardText.Get("HP ","生命 ")+health.Health+" / "+health.maxHealth,mainText);
         Bar(new Rect(234,41,170,5),new Color(.19f,.07f,.08f));
         Bar(new Rect(234,41,170*Mathf.Clamp01((float)health.Health/health.maxHealth),5),new Color(.55f,.12f,.15f));

@@ -474,6 +474,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   target: {fileID: 1467625878}
   offset: {x: 0, y: 3, z: -5}
+  orbit: 0
+  startYaw: 90
+  startPitch: 10
+  startDistance: 5.8
+  maxDistance: 9
+  shoulder: {x: 0.45, y: 1.48, z: 0.35}
 --- !u!81 &1151854917
 AudioListener:
   m_ObjectHideFlags: 0

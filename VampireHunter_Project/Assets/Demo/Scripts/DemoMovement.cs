@@ -184,6 +184,9 @@ public class DemoMovement : MonoBehaviour
         return Cursor.lockState == CursorLockMode.Locked || !investigation || !investigation.BlocksWorldClick(Input.mousePosition);
     }
 
+    DemoEnemy[] cachedEnemies;
+    DemoEnemy[] Enemies => cachedEnemies ?? (cachedEnemies = FindObjectsOfType<DemoEnemy>(true));
+
     public bool TrySwing(Vector3 facing)
     {
         if (Combat) return Combat.Hunter.Request(VampireCombatTest.CombatCommand.Light);
@@ -199,9 +202,9 @@ public class DemoMovement : MonoBehaviour
         nextAttack = Time.time + attackInterval;
         DemoEnemy hit = null;
         float nearest = float.PositiveInfinity;
-        foreach (var candidate in FindObjectsOfType<DemoEnemy>())
+        foreach (var candidate in Enemies)
         {
-            if (!candidate.IsAlive) continue;
+            if (!candidate || !candidate.gameObject.activeInHierarchy || !candidate.IsAlive) continue;
             var encounter = candidate.GetComponent<CourtyardEnemyAttack>();
             if (encounter && !encounter.active) continue;
             Vector3 direction = candidate.transform.position - transform.position;

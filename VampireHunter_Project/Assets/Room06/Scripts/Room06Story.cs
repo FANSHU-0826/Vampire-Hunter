@@ -379,8 +379,8 @@ public sealed class Room06Story : MonoBehaviour
             Room06Localization.Pick("Blood Mist Dash is bound to C after learning it. Stand close to the red seal, hold WASD toward the far side, then press C. The rack supplies one cast if your Blood runs low until the seal opens. ",
                 "学会后，血雾冲刺固定绑定在 C。靠近红色封印，按住 WASD 朝向封印另一侧，再按 C。封印开启前，若血能不足，训练架会补充一次穿越所需的血能。");
         instructions += IsEncounterCleared(4) ? Room06Localization.Pick("The northern guardian has fallen. The throne passage is safe.", "北殿守卫已经倒下，王座通道已畅通。") :
-            Room06Localization.Pick("A guardian waits beyond the seal. The vigil before it is now your retry checkpoint.\n\nThe Crimson Keeper guards while idle. Dodge with Space or deflect with RMB, then strike with LMB during its recovery. In its second form, cross the red line on the floor with C to break the blood lock before attacking.",
-                "守卫正在封印后等待。封印前的守夜点现在是你的重试检查点。\n\n赤血守卫待机时会格挡。用空格闪避或在命中前按右键弹反，再趁其收招时按左键进攻。进入第二形态后，先用 C 穿过地面的红线，破除血锁后再攻击。");
+            Room06Localization.Pick("A guardian waits beyond the seal. The vigil before it is now your retry checkpoint.\n\nDeflect the Bell Warden's sweeps with RMB. Avoid the ground wave with X leap, Space roll or C Blood Mist. Use LMB during recovery to build posture damage. Sidestep its charge.",
+                "守卫正在封印后等待。封印前的守夜点现在是你的重试检查点。\n\n用右键弹反执钟者的横扫。用 X 跃击、空格翻滚或 C 血雾躲过地波，趁收招按左键反击、累积破势。遇到冲撞时向两侧闪避。");
         Show(Room06Localization.Pick("Hunter's practice rack", "猎人训练架"), instructions,
             new Option(Room06Localization.Pick("Review skills", "查看技能"), OpenLoadout),
             new Option(Room06Localization.Pick("Leave", "离开")));
@@ -481,8 +481,8 @@ public sealed class Room06Story : MonoBehaviour
             (Fallen ? 0 : State.altar == 2 ? 15 : BloodBurstCorruption) + " C)";
         string body = Room06Localization.Pick("Fixed controls:\n", "固定操作：\n") +
             "C   " + activeMist + "\nQ   " + activeBurst + "\n\n" +
-            Room06Localization.Pick("C uses learned Blood Mist Dash and Q releases Blood Burst. Hold WASD to direct the dash; with no direction input it uses your locked target or current facing. Mist crosses marked blood barriers without dealing direct damage.\n\nLMB: attack. RMB: deflect / hold to guard. R: sword combo. K: silver bolt. F: sword. Space: roll. Shift: sprint. MMB: target lock. Tab: toggle mouse capture. T: torch. 1: tincture. 2: blood regeneration. J: journal. L: equipment. M: map. H: controls.",
-                "学会后，C 使用血雾冲刺，Q 释放血爆。按住 WASD 指定冲刺方向；未按方向键时朝向锁定目标或当前朝向。血雾穿过标记的血之屏障，不造成直接伤害。\n\n左键：攻击。右键：弹反／长按格挡。R：剑术连招。K：银弩箭。F：收拔剑。空格：翻滚。Shift：疾跑。中键：锁敌。Tab：捕获或释放鼠标。T：火把。1：药剂。2：血能再生。J：调查日志。L：装备。M：地图。H：操作说明。");
+            Room06Localization.Pick("C uses learned Blood Mist Dash and Q releases Blood Burst. Hold WASD to direct the dash; with no direction input it uses your locked target or current facing. Mist crosses marked blood barriers without dealing direct damage.\n\nLMB: attack. RMB: deflect / hold to guard. R: sword combo. K: silver bolt. F: sword. Space: roll. X: leap attack. Shift: sprint. MMB: target lock. Tab: toggle mouse capture. T: torch. 1: tincture. 2: blood regeneration. J: journal. L: equipment. M: map. H: controls.",
+                "学会后，C 使用血雾冲刺，Q 释放血爆。按住 WASD 指定冲刺方向；未按方向键时朝向锁定目标或当前朝向。血雾穿过标记的血之屏障，不造成直接伤害。\n\n左键：攻击。右键：弹反／长按格挡。R：剑术连招。K：银弩箭。F：收拔剑。空格：翻滚。X：跃击。Shift：疾跑。中键：锁敌。Tab：捕获或释放鼠标。T：火把。1：药剂。2：血能再生。J：调查日志。L：装备。M：地图。H：操作说明。");
         if (!State.mistUnlocked)
             body += Room06Localization.Pick("\n\nLearn Blood Mist Dash at the practice rack.", "\n\n请在训练架学习血雾冲刺。");
         if (Fallen)

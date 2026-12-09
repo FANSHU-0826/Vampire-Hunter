@@ -363,6 +363,7 @@ MonoBehaviour:
   thrallVisual: {fileID: 620844623939654115, guid: 1d0f511dd43a9c941a5e14e27b32b204, type: 3}
   beastPrefab: {fileID: 552207013058905490, guid: 39fc2e3b56cc6f54da78dd040b3b1478, type: 3}
   keeperPrefab: {fileID: 172599264921973820, guid: dc76565c7a85bd14a9a2e04d4b8263ae, type: 3}
+  leapAttack: {fileID: 7400000, guid: 298bb3d5d372571aa60bddd23113dd4b, type: 2}
   footsteps:
   - {fileID: 8300000, guid: 42e65e088b3f4374e851b8dbd38f3df9, type: 3}
   - {fileID: 8300000, guid: 8bc94ec6ed537e743b481638bdcd503d, type: 3}

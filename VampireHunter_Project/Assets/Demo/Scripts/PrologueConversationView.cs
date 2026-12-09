@@ -4,7 +4,12 @@ public partial class PrologueNarrative
 {
     StoryModelImage portrait, obtainedImage;
     DemoInteractable nearby;
+    DemoInteractable[] cachedClues;
+    DemoMovement cachedMovement;
     DemoCamera conversationCamera;
+
+    DemoInteractable[] Clues => cachedClues ?? (cachedClues = FindObjectsOfType<DemoInteractable>(true));
+    DemoMovement Movement => cachedMovement ? cachedMovement : (cachedMovement = GetComponent<DemoMovement>());
     VillagerGesture witnessGesture;
     bool conversationOpen;
 
@@ -109,45 +114,77 @@ public partial class PrologueNarrative
     public void Obtained(DemoInteractable item)
     {
         if(item.clueId!="emblem")return;
-        obtainedAt=Time.unscaledTime;obtainedTitle="Collected: Silver Hunter's Cross";
+        obtainedAt=Time.unscaledTime;obtainedTitle=CourtyardText.Get("Collected: Silver Hunter's Cross","已收录证物：银质猎人十字章");
         obtainedImage?.Dispose();var inspection=item.GetComponent<EvidenceInspection>();
         if(inspection&&inspection.displayModel)obtainedImage=new StoryModelImage(inspection.displayModel,false);
     }
+    bool IsInteractionCompleted(DemoInteractable clue)
+    {
+        if (!clue) return true;
+        return clue.clueId switch
+        {
+            "emblem" => clue.examined || (investigation && investigation.HasEvidence),
+            "trail" => clue.examined || (investigation && investigation.HasTrail),
+            "witness" => investigation && investigation.HasWitness,
+            "mentor" => flow && flow.Current == DemoPrologueFlow.Stage.Complete,
+            _ => clue.examined
+        };
+    }
+
     void UpdateWorldPrompt()
     {
         if(panel!=0||EvidenceInspection.IsOpen||FieldNotesJournal.IsOpen)return;
         nearby=null;float best=float.MaxValue;
-        foreach(var clue in FindObjectsOfType<DemoInteractable>())
+        foreach(var clue in Clues)
         {
+            if (!clue || !clue.isActiveAndEnabled || IsInteractionCompleted(clue)) continue;
             if (clue.clueId == "mentor")
             {
-                if (!GetComponent<DemoMovement>().UsesOrbitControls || flow.Current != DemoPrologueFlow.Stage.MentorClue) continue;
+                if (!Movement.UsesOrbitControls || flow.Current != DemoPrologueFlow.Stage.MentorClue) continue;
             }
             else if(clue.clueId!="emblem"&&clue.clueId!="trail"&&clue.clueId!="witness")continue;
             float distance=Vector3.Distance(transform.position,clue.transform.position);
             if(distance<=clue.range&&distance<best){best=distance;nearby=clue;}
         }
-        if(nearby&&Input.GetKeyDown(KeyCode.E)){GetComponent<DemoMovement>().TakeManualControl();nearby.Activate();blockFrame=Time.frameCount+1;}
+        if(nearby&&Input.GetKeyDown(KeyCode.E)){Movement.TakeManualControl();nearby.Activate();blockFrame=Time.frameCount+1;}
     }
     void DrawPickup()
     {
-        if(Time.unscaledTime-obtainedAt<5)
+        if (DemoPauseMenu.IsOpen || FieldNotesJournal.IsOpen) return;
+        if(Time.unscaledTime-obtainedAt<5 && !EvidenceInspection.IsOpen)
         {
             float y=Screen.height*2048f/Screen.width*.76f;
             StoryUi.ObtainedRibbon(new Rect(450,y,525,70));
             if(obtainedImage!=null)GUI.DrawTexture(new Rect(478,y-8,78,87),obtainedImage.Image,ScaleMode.ScaleToFit,true);
             GUI.Label(new Rect(585,y+25,375,40),obtainedTitle,StoryUi.Text(20));
         }
-        if(nearby&&panel==0&&!EvidenceInspection.IsOpen)
+        if(panel==0&&!EvidenceInspection.IsOpen)
         {
-            StoryUi.InteractionPrompt(GetComponent<DemoMovement>().viewCamera,
-                nearby.transform.position + Vector3.up * .6f, nearby.clueId switch
+            var cam = Movement.viewCamera;
+            foreach (var clue in Clues)
+            {
+                if (!clue || !clue.isActiveAndEnabled || IsInteractionCompleted(clue)) continue;
+                if (clue.clueId == "mentor")
                 {
-                    "witness" => CourtyardText.Get("[ E ]  Speak", "[ E ]  交谈"),
-                    "trail" => CourtyardText.Get("[ E ]  Examine", "[ E ]  调查"),
-                    "mentor" => CourtyardText.Get("[ E ]  Read mark", "[ E ]  查看刻记"),
-                    _ => nearby.examined ? CourtyardText.Get("[ E ]  Inspect", "[ E ]  查看") : CourtyardText.Get("[ E ]  Pick up", "[ E ]  拾取")
-                });
+                    if (!Movement.UsesOrbitControls || flow.Current != DemoPrologueFlow.Stage.MentorClue) continue;
+                }
+                else if (clue.clueId != "emblem" && clue.clueId != "trail" && clue.clueId != "witness") continue;
+
+                float dist = Vector3.Distance(transform.position, clue.transform.position);
+                if (dist > 22f) continue;
+                StoryUi.DrawWorldDiamondMarker(cam, clue.transform.position);
+            }
+            if(nearby&&!IsInteractionCompleted(nearby))
+            {
+                StoryUi.InteractionPrompt(cam,
+                    nearby.transform.position + Vector3.up * .6f, nearby.clueId switch
+                    {
+                        "witness" => CourtyardText.Get("[ E ]  Speak", "[ E ]  交谈"),
+                        "trail" => CourtyardText.Get("[ E ]  Examine", "[ E ]  调查"),
+                        "mentor" => CourtyardText.Get("[ E ]  Read mark", "[ E ]  查看刻记"),
+                        _ => nearby.examined ? CourtyardText.Get("[ E ]  Inspect", "[ E ]  查看") : CourtyardText.Get("[ E ]  Pick up", "[ E ]  拾取")
+                    });
+            }
         }
     }
     void DrawConversation()

@@ -186,13 +186,16 @@ public sealed partial class FieldNotesJournal
             routeState = CourtyardText.Get("Opener engaged · Check North Crypt Gate.", "开门装置已启 · 查验北侧墓穴门。");
         else if (puzzle != null)
         {
-            if (!r1Open) routeState = CourtyardText.Get("Need R1 Open, R2 Closed, R3 Closed · Open W R1 [Q].", "需 R1 开 · R2 关 · R3 关 · 靠近西侧 R1 按 [Q]。");
-            else if (r2Open || r3Open) routeState = CourtyardText.Get("Close R2 & R3 [Q] while keeping R1 Open.", "保持 R1 开启 · 请关闭 R2 与 R3 书架。");
-            else routeState = CourtyardText.Get("R1 Open, R2/R3 Closed · Activate Door Opener [E].", "组合达成 · 按 [E] 启动门左侧开门装置。");
+            string s1 = r1Open ? CourtyardText.Get("Open", "开") : CourtyardText.Get("Closed", "关");
+            string s2 = r2Open ? CourtyardText.Get("Open", "开") : CourtyardText.Get("Closed", "关");
+            string s3 = r3Open ? CourtyardText.Get("Open", "开") : CourtyardText.Get("Closed", "关");
+            routeState = CourtyardText.Get(
+                $"R1 {s1} · R2 {s2} · R3 {s3} · Solve M = 2A + B → Opener [E]",
+                $"当前：R1 {s1} · R2 {s2} · R3 {s3} · 解开 M = 2A + B 后启动门旁装置 [E]");
         }
         else
         {
-            routeState = CourtyardText.Get("R1 Open · R2 Closed · R3 Closed → Door Opener", "R1 开 · R2 关 · R3 关 → 门左侧开门装置");
+            routeState = CourtyardText.Get("Solve M = 2A + B → Door Opener", "解开 M = 2A + B → 门左侧开门装置");
         }
 
         GUI.Label(new Rect(x, y, w, 26), routeState, ScriptInk(16, InkCrimson, TextAnchor.UpperLeft));
@@ -496,8 +499,9 @@ public sealed partial class FieldNotesJournal
 
         if (Has("room02.map"))
             y = DrawInkSection(0, y, w, CourtyardText.Get("LAYOUT MAP", "布局图"),
-                CourtyardText.Get("Route: West R1 → East R2 → North R3 → Archive Drive. Reset stands in the foyer.",
-                    "路线：西 R1 → 东 R2 → 北 R3 → 传动装置；复位杆在前厅。"), false);
+                CourtyardText.Get(
+                    "M = 2A + B\nA:\n[ 0  4  4 ]\n[ 4  4  0 ]\n[ 4  0  4 ]\nB:\n[ 0  1  1 ]\n[ 1  1  0 ]\n[ 1  1  1 ]\nWhat is this?",
+                    "M = 2A + B\nA：\n[ 0  4  4 ]\n[ 4  4  0 ]\n[ 4  0  4 ]\nB：\n[ 0  1  1 ]\n[ 1  1  0 ]\n[ 1  1  1 ]\n这是什么？"), false);
         if (Has("room02.diary"))
             y = DrawInkSection(0, y, w, CourtyardText.Get("ELIAS'S DIARY", "Elias Voss 日记"),
                 CourtyardText.Get("He saw blood close an open wound—and wondered how many hunters might survive if tamed.",

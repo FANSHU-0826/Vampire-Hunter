@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 public sealed class Room06Chapter : MonoBehaviour
 {
     public GameObject hunterPrefab, thrallVisual, beastPrefab, keeperPrefab;
+    public AnimationClip leapAttack;
     public AudioClip[] footsteps;
     [Tooltip("Optional build scene names supplied by adjoining chapters.")]
     public string previousScene = "Room05_BloodRitualHall", bellScene = "Room07_BellTower", throneScene = "Room08_ThroneRoom";
@@ -98,6 +99,7 @@ public sealed class Room06Chapter : MonoBehaviour
         foreach (var embedded in Hunter.GetComponentsInChildren<DemoCamera>(true)) embedded.enabled = false;
         Combat.keeperPrefab = keeperPrefab;
         Combat.Bind(Hunter, Story, World, thrallVisual, beastPrefab);
+        Combat.Motion.BindLeap(leapAttack);
         cameraRig = View.GetComponent<Room06Camera>();
         if (cameraRig) { cameraRig.target = Hunter; cameraRig.chapter = this; }
         var legacyCamera = View.GetComponent<DemoCamera>();

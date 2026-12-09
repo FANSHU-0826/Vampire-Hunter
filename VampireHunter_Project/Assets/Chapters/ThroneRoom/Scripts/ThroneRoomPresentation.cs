@@ -61,7 +61,7 @@ public partial class ThroneRoomPresentation : MonoBehaviour
     public bool IsAttacking => Time.time<windupEnd || Time.time - swordSwingStarted < (rangedSwing ? 0.56f : MeleeDuration);
     bool heldGuard;
     bool swordVisible = true;
-    bool torchEnabled = true;
+    bool torchEnabled = false;
     public void ToggleTorch() => torchEnabled = !torchEnabled;
     public bool IsGuarding => heldGuard || Time.time < guardUntil;
 
@@ -280,7 +280,9 @@ public partial class ThroneRoomPresentation : MonoBehaviour
         lastAction = action;
     }
 
-    bool CarryTorch => torchEnabled && (director == null || director.stage == ThroneRoomDirector.ChapterStage.Preparation || director.stage == ThroneRoomDirector.ChapterStage.FinalDialogue);
+    bool CarryTorch => torchEnabled && !CinematicChapterReveal.IsPlaying &&
+        (director == null || (!director.InArrivalFade && !director.IsAwakeningCinematic && !director.IsEnding &&
+            (director.stage == ThroneRoomDirector.ChapterStage.Preparation || director.stage == ThroneRoomDirector.ChapterStage.FinalDialogue)));
 
     void LateUpdate()
     {

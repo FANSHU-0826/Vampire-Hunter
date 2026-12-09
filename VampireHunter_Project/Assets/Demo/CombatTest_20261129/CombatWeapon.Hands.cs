@@ -10,7 +10,7 @@ namespace VampireCombatTest
         Transform torch, torchShoulder, torchElbow, torchWrist;
         float torchRaise;
         Quaternion torchInHand;
-        bool torchRequested = true;
+        bool torchRequested = false;
 
         void ApplyFingerGrip(float closed)
         {
@@ -50,6 +50,7 @@ namespace VampireCombatTest
                 palm.position + palm.up * .118f - palm.forward * .022f;
             torch.SetPositionAndRotation(grip, motion.transform.rotation);
             torchInHand = torch.localRotation;
+            torch.gameObject.SetActive(CanShowTorch());
         }
 
         public void ToggleTorch()
@@ -58,7 +59,13 @@ namespace VampireCombatTest
             if (torch) torch.gameObject.SetActive(CanShowTorch());
         }
 
-        bool CanShowTorch() => torchRequested && !equipped &&
+        static bool InCutscene() =>
+            CinematicChapterReveal.IsPlaying ||
+            PrologueCastleReveal.BlocksInput ||
+            CourtyardLibraryReveal.BlocksInput ||
+            VampireHunter.Crypt.CryptEntranceCinematic.IsPlaying;
+
+        bool CanShowTorch() => torchRequested && !equipped && !InCutscene() &&
             motion.Key != "Mixamo Draw Sword" && motion.Key != "Mixamo Sheathe Sword";
 
         void UpdateTorch(float dt)
@@ -66,7 +73,7 @@ namespace VampireCombatTest
             if (!torch) return;
             bool show = CanShowTorch();
             if (torch.gameObject.activeSelf != show) torch.gameObject.SetActive(show);
-            bool locomotion = motion.Key == "Idle" || motion.Key == "Walk" || motion.Key == "Run";
+            bool locomotion = !InCutscene() && (motion.Key == "Idle" || motion.Key == "Walk" || motion.Key == "Run");
             torchRaise = locomotion ? Mathf.MoveTowards(torchRaise, show ? 1f : 0f, dt * 6f) : 0f;
             if (torchRaise > 0f && torchShoulder && torchElbow && torchWrist) RaiseTorchArm();
 

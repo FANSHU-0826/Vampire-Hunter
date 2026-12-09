@@ -53,7 +53,7 @@ public sealed partial class Room06Motion : MonoBehaviour
     int touchTapFingerId = -1;
     Vector2 touchTapStart;
 
-    public bool IsInvulnerable => Fighter ? Fighter.IsInvulnerable : invulnerableTimer > 0f;
+    public bool IsInvulnerable => invulnerableTimer > 0f || (Fighter && Fighter.IsInvulnerable);
     public Vector3 Facing => transform.forward;
     public bool IsDodging => Fighter ? Fighter.State == CombatState.Roll : dodgeTimer > 0;
     ChapelDuelCamera duelCamera;
@@ -103,6 +103,12 @@ public sealed partial class Room06Motion : MonoBehaviour
         bloodBurstCooldown -= dt;
         dodgeCooldown -= dt;
         invulnerableTimer -= dt;
+
+        if (IsLeaping)
+        {
+            TickLeap(dt);
+            return;
+        }
 
         if (Input.GetKeyDown(KeyCode.Tab)) CaptureCursor(!captured);
         bool pointerUI = !captured && PointerBlocked != null && PointerBlocked();
@@ -155,6 +161,7 @@ public sealed partial class Room06Motion : MonoBehaviour
             }
         }
         if (Input.GetKeyDown(KeyCode.Space)) Fighter.Request(CombatCommand.Roll);
+        if (Input.GetKeyDown(KeyCode.X)) StartLeap();
         if (Input.GetKeyDown(KeyCode.F)) Fighter.Request(CombatCommand.Equip);
         if (Input.GetKeyDown(KeyCode.T) && Fighter.weapon) Fighter.weapon.ToggleTorch();
         if (Input.GetKeyDown(KeyCode.K)) RangedAttack();
@@ -312,12 +319,6 @@ public sealed partial class Room06Motion : MonoBehaviour
         if (enemy && enemy != Fighter && enemy.Alive) { SelectEnemy(enemy); return; }
         if (InteractClick != null && InteractClick(hit)) return;
         if (!hit.transform.IsChildOf(transform)) Approach(hit.point);
-    }
-
-    public void StartLeap()
-    {
-        if (!CanStartAttack() || presentationPose == null) return;
-        if (presentationPose.BeginLeap(Vector3.zero)) { clickMoveActive = false; lockedTarget = null; }
     }
 
     public void StartDodge()
@@ -533,6 +534,7 @@ public sealed partial class Room06Motion : MonoBehaviour
 
     public void ResetForRetry()
     {
+        leapElapsed = 0;
         if (presentationPose != null) presentationPose.ResetChapterPose();
         StopAllCoroutines(); Stop(true); counterEffectsLeft = 0; nextParry = 0; parryUntil = -1;
         attackSequence++; attackCooldown = rangedCooldown = bloodBurstCooldown = dodgeCooldown = dodgeTimer = 0;

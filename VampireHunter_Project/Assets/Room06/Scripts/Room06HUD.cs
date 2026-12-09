@@ -163,8 +163,20 @@ public sealed class Room06HUD : MonoBehaviour
             ShadowLabel(new Rect(middle - 260, 84, 520, 23), combat.EncounterStatus, duelSubtitle, Gold);
             if (combat.EncounterId == 4)
             {
-                Fill(new Rect(middle - 11, 111, 8, 3), combat.Wave == 1 ? Gold : Track);
-                Fill(new Rect(middle + 3, 111, 8, 3), combat.Wave == 2 ? Gold : new Color(.56f, .43f, .28f, .55f));
+                if (combat.Elite && combat.Elite.IsAlive)
+                {
+                    var posture = new Rect(middle - 135, 115, 270, 4);
+                    Fill(posture, Track);
+                    Fill(new Rect(posture.x, posture.y, posture.width * combat.Elite.PostureProgress, posture.height),
+                        combat.Elite.IsStaggered ? Ivory : Gold);
+                    ShadowLabel(new Rect(middle - 185, 124, 370, 22), combat.Elite.IsStaggered ?
+                        L("STANCE BROKEN · ATTACK", "架势崩溃 · 趁机进攻") : L("STANCE · RMB / PUNISH RECOVERY", "破势 · 右键招架 / 收招反击"), duelSubtitle, Gold);
+                }
+                else
+                {
+                    Fill(new Rect(middle - 11, 111, 8, 3), combat.Wave == 1 ? Gold : Track);
+                    Fill(new Rect(middle + 3, 111, 8, 3), combat.Wave == 2 ? Gold : new Color(.56f, .43f, .28f, .55f));
+                }
             }
             DrawReticle(scale);
         }
@@ -271,8 +283,8 @@ public sealed class Room06HUD : MonoBehaviour
         Fill(new Rect(x - 1, y - 1, 2, 2), cue);
     }
     string ControlGuide() => L(
-        "WASD Move · Shift Sprint · Mouse Look · Tab Toggle mouse capture\nLMB Attack · RMB Deflect / Hold Guard · Space Roll · MMB Target lock\nF Sword · T Torch · R Sword Combo · K Silver Bolt\nQ Blood Burst · C Mist Dash · 1 Tincture · 2 Blood Regeneration\nE Interact / Hold to absorb · J Journal · L Skills · M Map · Esc Pause",
-        "WASD 移动 · Shift 疾跑 · 鼠标 转镜头 · Tab 捕获／释放鼠标\n左键 攻击 · 右键 弹反／长按格挡 · 空格 翻滚 · 中键 锁敌\nF 收拔剑 · T 火把 · R 剑术连招 · K 银弩箭\nQ 血爆 · C 血雾冲刺 · 1 药剂 · 2 血能再生\nE 交互／长按吸收精华 · J 调查日志 · L 技能 · M 地图 · Esc 暂停");
+        "WASD Move · Shift Sprint · Mouse Look · Tab Toggle mouse capture\nLMB Attack · RMB Deflect / Hold Guard · Space Roll · X Leap attack · MMB Target lock\nF Sword · T Torch · R Sword Combo · K Silver Bolt\nQ Blood Burst · C Mist Dash · 1 Tincture · 2 Blood Regeneration\nE Interact / Hold to absorb · J Journal · L Skills · M Map · Esc Pause",
+        "WASD 移动 · Shift 疾跑 · 鼠标 转镜头 · Tab 捕获／释放鼠标\n左键 攻击 · 右键 弹反／长按格挡 · 空格 翻滚 · X 跃击 · 中键 锁敌\nF 收拔剑 · T 火把 · R 剑术连招 · K 银弩箭\nQ 血爆 · C 血雾冲刺 · 1 药剂 · 2 血能再生\nE 交互／长按吸收精华 · J 调查日志 · L 技能 · M 地图 · Esc 暂停");
 
     void DrawControls(float width, float height, float scale)
     {

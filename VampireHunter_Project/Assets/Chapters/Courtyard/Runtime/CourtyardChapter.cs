@@ -14,6 +14,20 @@ public sealed class CourtyardChapter : MonoBehaviour, IDemoChapterHealthHandler
     CourtyardPresentation presentation;
     public DemoHealth PlayerHealth => health;
     public CourtyardInteraction Nearby => nearby;
+    internal CourtyardInteraction[] Interactions => interactions;
+    public bool IsInteractionCompleted(CourtyardInteraction.Kind kind)
+    {
+        if (State == null) return false;
+        return kind switch
+        {
+            CourtyardInteraction.Kind.Evidence => State.evidence,
+            CourtyardInteraction.Kind.Tally => !UsesThreeClues || State.tally,
+            CourtyardInteraction.Kind.Inscription => State.inscription,
+            CourtyardInteraction.Kind.Checkpoint => State.checkpoint == "room01.entrance" || State.checkpoint == "room01.chapel",
+            CourtyardInteraction.Kind.LibraryDoor => openedContinuousLibrary || (IsDelivery && State.courtyardConclusion && !RequiresLibraryDoorInteraction),
+            _ => false
+        };
+    }
     public CourtyardLibraryConnection libraryConnection;
     bool openedContinuousLibrary, libraryRevealPlayed;
     bool IsFormalConnection => libraryConnection && libraryConnection.IsFormal;
@@ -235,8 +249,10 @@ public sealed class CourtyardChapter : MonoBehaviour, IDemoChapterHealthHandler
         nearby=null;float best=float.MaxValue;
         Objective=State.cleared ? null : thrall.IsAlive ? thrall.transform : beast.transform;
         foreach(var item in interactions) {
-            if (State.cleared && item.kind == ObjectiveKind())
+            if (!item || !item.isActiveAndEnabled) continue;
+            if (State.cleared && item.kind == ObjectiveKind() && !IsInteractionCompleted(item.kind))
                 Objective=item.transform;
+            if (IsInteractionCompleted(item.kind)) continue;
             float d=Vector3.Distance(transform.position,item.transform.position);
             if(d<item.range && d<best) {nearby=item;best=d;}
         }

@@ -21,7 +21,7 @@ public sealed partial class Room06Motion
     public float ParryCooldown => Mathf.Max(0, nextParry - Time.time);
     public float BurstCooldown => Mathf.Max(0, bloodBurstCooldown);
     public int CounterCharges => Time.time < counterEffectsUntil ? counterEffectsLeft : 0;
-    public bool NativeBusy => Fighter && (Fighter.State == CombatState.Roll || Fighter.State == CombatState.Hurt || Fighter.State == CombatState.Attack || Fighter.State == CombatState.Dead);
+    public bool NativeBusy => IsLeaping || (Fighter && (Fighter.State == CombatState.Roll || Fighter.State == CombatState.Hurt || Fighter.State == CombatState.Attack || Fighter.State == CombatState.Dead));
     Vector3? manualOverride;
     Vector3[] corners;
     int corner;
@@ -30,6 +30,56 @@ public sealed partial class Room06Motion
     NavMeshPath chapterPath;
     bool captured, uiReleased;
     float lookAfter;
+    const string LeapClip = "Chapel Jump Chop";
+    const float LeapDuration = .60f, LeapHeight = .82f;
+    float leapElapsed, leapGroundY;
+    bool IsLeaping => leapElapsed > 0f;
+    public bool IsAirborne => IsLeaping && transform.position.y > leapGroundY + .15f;
+
+    internal void BindLeap(AnimationClip clip)
+    {
+        if (!clip || Fighter.motion.Find(LeapClip) != null) return;
+        var entries = Fighter.motion.library;
+        Array.Resize(ref entries, entries.Length + 1);
+        entries[entries.Length - 1] = new MotionEntry { key = LeapClip, clip = clip };
+        Fighter.motion.library = entries;
+    }
+
+    public bool StartLeap()
+    {
+        if (!Fighter || !Fighter.Alive || !Fighter.weapon || !Fighter.weapon.equipped || !controller ||
+            IsLeaping || (Fighter.State != CombatState.Free && Fighter.State != CombatState.Recovery) ||
+            ChapterCombat.ChannelActive || (InputBlocked != null && InputBlocked()) ||
+            Fighter.motion.Find(LeapClip) == null) return false;
+        Stop();
+        Fighter.moveInput = Vector3.zero;
+        Fighter.SetGuardHeld(false);
+        parryUntil = -1f;
+        leapGroundY = transform.position.y;
+        leapElapsed = .001f;
+        Fighter.Gesture(LeapClip, .06f, rate: Fighter.motion.Length(LeapClip) / LeapDuration);
+        return true;
+    }
+
+    void TickLeap(float dt)
+    {
+        leapElapsed = Mathf.Min(LeapDuration, leapElapsed + dt);
+        float phase = leapElapsed / LeapDuration;
+        float elevation = leapGroundY + LeapHeight * 4f * phase * (1f - phase) - transform.position.y;
+        var collision = controller.Move(Vector3.up * elevation);
+        if (phase < 1f && !(phase > .5f && (collision & CollisionFlags.Below) != 0)) return;
+        leapElapsed = 0;
+        if (!Fighter.Alive || (Fighter.State != CombatState.Intro && Fighter.State != CombatState.Free)) return;
+        var target = ChapterCombat.Target;
+        if (!target) return;
+        Vector3 toward = Vector3.ProjectOnPlane(target.transform.position - transform.position, Vector3.up);
+        if (toward.magnitude <= 2.15f && Vector3.Angle(transform.forward, toward) <= 75f &&
+            ChapterCombat.VisibleBetween(transform.position, target.transform.position))
+        {
+            var duelTarget = target.GetComponent<Room06DuelTarget>();
+            if (duelTarget) duelTarget.TakeDamage(22f);
+        }
+    }
 
     public void Bind(CombatFighter hero, CombatArena arena, Camera camera, Room06Combat combat, Room06Story story)
     {
@@ -127,7 +177,7 @@ public sealed partial class Room06Motion
     }
     public bool TryBloodMist(Vector3 direction)
     {
-        if (!ChapterCombat || health <= 0 || IsDodging || (director != null && director.InteractionLocksPlayer) ||
+        if (!ChapterCombat || health <= 0 || IsDodging || IsLeaping || (director != null && director.InteractionLocksPlayer) ||
             (presentationPose && (presentationPose.IsReacting || presentationPose.InLeap))) return false;
         direction.y = 0; if (direction.sqrMagnitude < .01f) direction = facing;
         if (!ChapterCombat.ResolveBloodMist(direction.normalized)) return false;

@@ -191,12 +191,24 @@ public sealed class CourtyardLibraryArrival : MonoBehaviour
 
     bool CanUseHall() => !connection || !connection.IsContinuous || connection.ContainsHallPosition(transform.position);
 
+    bool IsStationCompleted(Station s)
+    {
+        return s switch
+        {
+            Station.Map => progress != null && progress.libraryMap,
+            Station.Diary => progress != null && progress.libraryDiary,
+            Station.Crypt => progress != null && progress.libraryComplete,
+            Station.Seal => FieldNotesJournal.Ensure().Has("room02.seal"),
+            _ => false
+        };
+    }
+
     int Nearby()
     {
         int result=-1;
         float best=3.4f*3.4f;
         for(int i=0;i<anchors.Length;i++) {
-            if(!anchors[i])continue;
+            if(!anchors[i] || IsStationCompleted((Station)i))continue;
             var delta=anchors[i].position-transform.position;
             delta.y=0;
             if(delta.sqrMagnitude>=best)continue;
@@ -213,11 +225,9 @@ public sealed class CourtyardLibraryArrival : MonoBehaviour
             case Station.Map:
                 progress.libraryMap=true;
                 FieldNotesJournal.Ensure().Record("room02.map");
-                Show(T("Elias's layout","Elias Voss 的布局图"), connection && connection.IsFormal ? T(
-                    "Open the first shelf (R1), keep the second (R2) and third (R3) closed, then use the door opener to the left of the north gate. The reset lever is in the front hall.",
-                    "保持第一道书架（R1）开启，第二道（R2）与第三道（R3）书架关闭，随后前往北门左侧启动开门装置。复位拉杆在前厅。") : T(
-                    "Open the first shelf (R1) and keep the second (R2) and third (R3) closed, then engage the door opener.",
-                    "保持第一道书架（R1）开启、第二与第三道关闭，再启动墓穴门左侧的开门装置。"));
+                Show(T("Elias's layout","Elias Voss 的布局图"), T(
+                    "M = 2A + B\nA = [ 0  4  4 | 4  4  0 | 4  0  4 ]\nB = [ 0  1  1 | 1  1  0 | 1  1  1 ]",
+                    "M = 2A + B\n\nA = [ 0  4  4 ]      B = [ 0  1  1 ]\n    [ 4  4  0 ]          [ 1  1  0 ]\n    [ 4  0  4 ]          [ 1  1  1 ]"));
                 break;
             case Station.Diary:
                 progress.libraryDiary=true;
@@ -234,8 +244,8 @@ public sealed class CourtyardLibraryArrival : MonoBehaviour
                 return true;
             case Station.Drive:
                 if(!puzzle || !progress.libraryMap || !progress.libraryDiary || (!progress.libraryUnlocked && !puzzle.ShelvesInPosition)) {
-                    Show(T("Door opener","开门装置"),T("Read the layout and diary, and set R1 open, R2 closed, R3 closed before using the door opener.",
-                        "请先查阅布局图与日记，并保持第一道书架开、第二道关、第三道关，再启动开门装置。"));
+                    Show(T("Door opener","开门装置"),T("Read the layout and diary, and align the three shelves using M = 2A + B before using the door opener.",
+                        "请先查阅布局图与日记，按 M = 2A + B 摆正三道书架后，再启动开门装置。"));
                     return false;
                 }
                 progress.libraryUnlocked=true;
@@ -315,7 +325,7 @@ public sealed class CourtyardLibraryArrival : MonoBehaviour
             FieldNotesJournal.BlocksInput || !CanUseHall())return;
 
         string goal=!progress.libraryMap || !progress.libraryDiary ? T("Find the layout and Elias's diary.","寻找布局图和 Elias Voss 的日记。") :
-            !progress.libraryUnlocked ? T("Set R1 open, R2 & R3 closed, then use the door opener left of the north gate.","保持第一道书架开、第二与第三道关，然后启动墓穴门左侧的开门装置。") :
+            !progress.libraryUnlocked ? T("Solve M = 2A + B on the layout to set the three shelves, then use the door opener left of the north gate.","根据布局图中的 M = 2A + B 调整三道书架，然后启动墓穴门左侧的开门装置。") :
             T("Reach the crypt passage.","前往北端墓穴通道（进入第四章）。");
 
         if (reading)
@@ -391,28 +401,12 @@ public sealed class CourtyardLibraryArrival : MonoBehaviour
             GUI.matrix = Matrix4x4.Scale(new Vector3(s, s, 1f));
             GUI.depth = -20;
 
-            Transform mainTarget = !progress.libraryMap ? anchors[(int)Station.Map]
-                : !progress.libraryDiary ? anchors[(int)Station.Diary]
-                : !progress.libraryUnlocked ? anchors[(int)Station.Drive]
-                : anchors[(int)Station.Crypt];
-
             for (int i = 0; i < anchors.Length; i++)
             {
                 var a = anchors[i];
-                if (!a) continue;
-                bool isMain = a == mainTarget;
-                if (!isMain && Vector3.Distance(transform.position, a.position) > 18f) continue;
-                Vector3 sp = cam.WorldToScreenPoint(a.position + Vector3.up * 1.45f);
-                if (sp.z <= 0f) continue;
-                float vx = sp.x / s, vy = (Screen.height - sp.y) / s;
-                var ms = new GUIStyle(GUI.skin.label)
-                {
-                    font = CourtyardText.Chinese ? CourtyardText.ChineseFont : defaultFont,
-                    fontSize = isMain ? 26 : 18,
-                    alignment = TextAnchor.MiddleCenter
-                };
-                GUI.color = isMain ? new Color(1f, .86f, .42f, .95f) : new Color(.85f, .82f, .72f, .68f);
-                GUI.Label(new Rect(vx - 30f, vy - 20f, 60f, 40f), isMain ? "◆" : "◇", ms);
+                if (!a || IsStationCompleted((Station)i)) continue;
+                if (Vector3.Distance(transform.position, a.position) > 22f) continue;
+                StoryUi.DrawWorldDiamondMarker(cam, a.position, CourtyardText.Chinese ? CourtyardText.ChineseFont : defaultFont);
             }
 
             int nearby = Nearby();

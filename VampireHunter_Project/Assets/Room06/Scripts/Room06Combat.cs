@@ -40,7 +40,7 @@ public sealed class Room06Combat : MonoBehaviour
     public bool EncounterGateClosed { get; private set; }
     public string EncounterStatus => Elite && Elite.Fighter.Alive ? Elite.Intent :
         EncounterId == 4 ? (Wave == 1 ? L("Sanctuary sentries · wave 1 / 2", "圣所门卫 · 第 1 / 2 波") :
-            L("The Crimson Keeper awakens · wave 2 / 2", "赤血守卫苏醒 · 第 2 / 2 波")) :
+            L("The Bell Warden rises · wave 2 / 2", "执钟者起身 · 第 2 / 2 波")) :
         EncounterId > 0 ? story.EncounterTitle : "";
     public bool Busy => action != ActionState.Free || (Motion && Motion.NativeBusy);
     public float Stamina => 100;
@@ -52,7 +52,8 @@ public sealed class Room06Combat : MonoBehaviour
     public int EnemyHP => Target ? Mathf.CeilToInt(Target.health) : 0;
     public int EnemyMaxHP => Target ? Mathf.CeilToInt(Target.maxHealth) : 0;
     public string EnemyName => Target ? Target.label : L("Chapel encounter", "教堂遭遇战");
-    public bool EnemyWindingUp => Target && Target.State == CombatState.Attack;
+    public bool EnemyWindingUp => Elite && Target == Elite.Fighter ? Elite.Telegraphing :
+        Target && Target.State == CombatState.Attack;
     public float ChannelProgress => action == ActionState.Free ? 0 : Mathf.InverseLerp(actionStart, actionEnd, Time.time);
     public float AbsorbHoldProgress => Mathf.Clamp01(essenceHold / .25f);
     public string ActionLabel
@@ -463,7 +464,7 @@ public sealed class Room06Combat : MonoBehaviour
             case 1: requested = new[] { new Vector3(-4,0,-31), new Vector3(4,0,-31), new Vector3(0,0,-26) }; break;
             case 2: requested = new[] { new Vector3(-20,0,-5), new Vector3(-24,0,2) }; break;
             case 3: requested = new[] { new Vector3(20,0,-5), new Vector3(24,0,2), new Vector3(25,0,-7) }; break;
-            case 4: requested = new[] { new Vector3(-1.4f,0,12), new Vector3(1.4f,0,14.5f), new Vector3(0,0,24) }; break;
+            case 4: requested = new[] { new Vector3(-1.4f,0,12), new Vector3(1.4f,0,14.5f), new Vector3(0,0,28.5f) }; break;
             default: return false;
         }
         var positions = new Vector3[requested.Length];
@@ -510,7 +511,7 @@ public sealed class Room06Combat : MonoBehaviour
         return true;
     }
 
-    CombatFighter SpawnFoe(GameObject prefab, Vector3 position, string label, float hp)
+    CombatFighter SpawnFoe(GameObject prefab, Vector3 position, string label, float hp, bool isWarden = false)
     {
         var root = Instantiate(prefab, position, Quaternion.identity);
         var foe = root.GetComponent<CombatFighter>();
@@ -523,10 +524,13 @@ public sealed class Room06Combat : MonoBehaviour
         var target = root.GetComponent<Room06DuelTarget>();
         if (!target) target = root.AddComponent<Room06DuelTarget>();
         target.Bind(this, foe);
-        var navigator = root.AddComponent<Room06EnemyNavigator>();
-        navigator.Bind(this, foe);
-        var presentation = root.GetComponent<ThroneRoomPresentation>();
-        if (presentation) { navigator.enabled = false; foe.enabled = false; presentation.BindChapter(Context, true); }
+        if (!isWarden)
+        {
+            var navigator = root.AddComponent<Room06EnemyNavigator>();
+            navigator.Bind(this, foe);
+            var presentation = root.GetComponent<ThroneRoomPresentation>();
+            if (presentation) { navigator.enabled = false; foe.enabled = false; presentation.BindChapter(Context, true); }
+        }
         foe.Damaged += (_, __) => { if (!foe.player) BladeHit(foe); };
         foe.Defeated += EnemyDefeated;
         foe.AttackStarted += attack =>
@@ -553,12 +557,13 @@ public sealed class Room06Combat : MonoBehaviour
         if (nextWaveAt <= 0 || Time.time < nextWaveAt) return;
         nextWaveAt = 0;
         Wave = 2;
-        var boss = SpawnFoe(keeperPrefab, eliteSpawn, L("Crimson Keeper", "赤血守卫"), 246);
+        var boss = SpawnFoe(keeperPrefab, eliteSpawn, L("Crimson Keeper · Bell Warden", "赤血守卫 · 执钟者"),
+            Room06EliteBrain.WardenHealth, isWarden: true);
         Elite = boss.gameObject.AddComponent<Room06EliteBrain>();
-        Elite.Bind(this, boss, boss.GetComponent<Room06EnemyNavigator>(), story.Notify);
+        Elite.Bind(this, boss, story.Notify);
         arena.enemies = foes.ToArray();
-        story.Notify(L("The Crimson Keeper awakens. Red circles mark an incoming blood eruption — move clear before they burst.",
-            "赤血守卫苏醒。地面红圈预示血潮爆发——在爆发前离开标记范围。"));
+        story.Notify(L("The Bell Warden rises. RMB deflects sweeps. Use X, roll or mist to beat the ground wave, then punish recovery.",
+            "执钟者起身。右键招架横扫，用 X 跃击、空格翻滚或 C 血雾避开地波，趁收招反击破势。"));
     }
     void EnemyDefeated(CombatFighter fallen)
     {
@@ -567,7 +572,7 @@ public sealed class Room06Combat : MonoBehaviour
         if (EncounterId == 4 && Wave == 1)
         {
             nextWaveAt = Time.time + 2.2f;
-            story.Notify(L("The sentries fall. A roar echoes from the northern sanctuary...", "门卫倒下了。北侧圣所传来一声咆哮……"));
+            story.Notify(L("The sentries fall. A bell tolls in the northern sanctuary...", "门卫倒下了。北侧圣所响起钟声……"));
             return;
         }
         int completed = EncounterId;
@@ -580,8 +585,8 @@ public sealed class Room06Combat : MonoBehaviour
         story.WinCombat();
         EncounterGateClosed = false;
         world.SetEncounterGate(false);
-        story.Notify(completed == 4 ? L("The Crimson Keeper is defeated. The northern exit is open. Hold E beside the essence to recover.",
-            "赤血守卫已被击败，北侧出口开启。靠近精华长按 E 可恢复状态。") :
+        story.Notify(completed == 4 ? L("The Bell Warden is defeated. The northern exit is open. Hold E beside the essence to recover.",
+            "执钟者已倒下，北侧出口开启。靠近精华长按 E 可恢复状态。") :
             L("The room is cleared: +12 HP, +8 BP. Hold E beside the essence to recover more.",
             "区域已清理：恢复 12 生命、8 血能。靠近精华长按 E 可继续恢复。"));
     }
