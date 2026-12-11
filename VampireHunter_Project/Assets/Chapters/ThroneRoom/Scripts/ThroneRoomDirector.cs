@@ -356,7 +356,6 @@ public partial class ThroneRoomDirector : MonoBehaviour
         {
             var screen = new Rect(0f, 0f, Screen.width, Screen.height);
             Fill(screen, new Color(0f, 0f, 0f, duelFade));
-            if (arrivalSequence != null) DrawFinalPartTitle(screen);
             return;
         }
         if (IsOpeningDialogue || stage == ChapterStage.FinalDialogue)

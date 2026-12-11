@@ -40,6 +40,7 @@ public sealed class CinematicChapterReveal : MonoBehaviour
     int lastWidth,lastHeight;
     bool finished, captureRegistered, capturedFrame;
     bool isPrologue = true;
+    bool useExistingShot;
     string title = "THE VANISHING", subtitle = "PROLOGUE";
     Action onFinished;
     CourtyardChapter courtyard;
@@ -80,6 +81,19 @@ public sealed class CinematicChapterReveal : MonoBehaviour
         }
         Active = reveal;
     }
+
+    // Chapters with their own entrance camera can use the same title and live blur.
+    internal static CinematicChapterReveal BeginOverScene(GameObject owner, string title, string subtitle)
+    {
+        var reveal = owner.AddComponent<CinematicChapterReveal>();
+        reveal.isPrologue = false;
+        reveal.useExistingShot = true;
+        reveal.title = title;
+        reveal.subtitle = subtitle;
+        Active = reveal;
+        return reveal;
+    }
+
     public static float EvaluateTitleAlpha(float seconds)
     {
         if(seconds<.6f||seconds>=Duration)return 0;
@@ -106,19 +120,27 @@ public sealed class CinematicChapterReveal : MonoBehaviour
             yield break;
         }
         Active = this;
-        var movement=GetComponent<DemoMovement>();if(movement){movement.TakeManualControl();sceneCamera=movement.viewCamera;}
+        var movement = useExistingShot ? null : GetComponent<DemoMovement>();
+        if (movement)
+        {
+            movement.TakeManualControl();
+            sceneCamera = movement.viewCamera;
+        }
         if(!sceneCamera)sceneCamera=Camera.main;
-        PrepareWalk(movement);
+        if (!useExistingShot) PrepareWalk(movement);
         if (CourtyardText.Chinese)
         {
-            if (isPrologue) { title = "边境失踪案"; subtitle = "序章"; }
-            else if (courtyard) { title = "荒废庭院"; subtitle = "第一章"; }
-            else if (title != "地下墓穴") { title = "藏书大厅"; subtitle = "第二章"; }
+            if (!useExistingShot)
+            {
+                if (isPrologue) { title = "边境失踪案"; subtitle = "序章"; }
+                else if (courtyard) { title = "荒废庭院"; subtitle = "第一章"; }
+                else if (title != "地下墓穴") { title = "藏书大厅"; subtitle = "第二章"; }
+            }
             font = CourtyardText.ChineseFont;
         }
         else font=Resources.Load<Font>("ChapterReveal/BebasNeue-Regular");
         if(!font){Debug.LogError("Chapter reveal requires bundled Bebas Neue font.");Finish();yield break;}
-        SetupCinematicCamera();
+        if (!useExistingShot) SetupCinematicCamera();
         root=new GameObject("Cinematic Chapter Reveal",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));canvas=root.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=30000;
         var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
         blurImage=Image("Live scene blur",root.transform);Full(blurImage.rectTransform);blurImage.raycastTarget=true;
@@ -385,5 +407,16 @@ public sealed class CinematicChapterReveal : MonoBehaviour
         if (!isPrologue) Destroy(this);
     }
     void ReleaseTextures(){if(capture){capture.Release();Destroy(capture);}if(blurred){blurred.Release();Destroy(blurred);}capture=null;blurred=null;}
-    void OnDestroy(){StopCapture();courtyardCinematic?.Dispose();StopWalk();RestoreCamera();if(Active==this)Active=null;if(root)Destroy(root);ReleaseTextures();if(blur)Destroy(blur);}
+    void OnDestroy()
+    {
+        StopCapture();
+        courtyardCinematic?.Dispose();
+        StopWalk();
+        RestoreCamera();
+        if (Active == this) Active = null;
+        if (root) Destroy(root);
+        if (audioSource) Destroy(audioSource);
+        ReleaseTextures();
+        if (blur) Destroy(blur);
+    }
 }

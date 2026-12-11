@@ -65,7 +65,7 @@ public class ThroneRoomCamera : MonoBehaviour
     float entryGateImpactAt;
     const float EntryPassageIntensity = 4.75f;
 
-    public void ShowEntryGate(ThroneRoomEntryGate entryGate)
+    public void ShowEntryGate(ThroneRoomEntryGate entryGate, float titleDuration)
     {
         Transform gate = entryGate.transform;
         // The gate's local forward points into the hall.
@@ -75,7 +75,7 @@ public class ThroneRoomCamera : MonoBehaviour
         entryGateImpactAt = float.NegativeInfinity;
         framedEntryGate = entryGate;
         IsFramingEntryGate = true;
-        SetCinematicShot(focus, from, to, 50f, 3.36f);
+        SetCinematicShot(focus, from, to, 50f, titleDuration + 3.36f);
         entryShotLighting = new GameObject("Entrance shot lighting");
         entryShotLighting.transform.SetParent(gate, false);
         Light warm = MakeEntryShotLight("Hall torch bounce", new Vector3(2.4f, 3.25f, 3.2f),
